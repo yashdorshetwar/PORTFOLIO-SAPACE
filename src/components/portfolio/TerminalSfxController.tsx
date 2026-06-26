@@ -54,6 +54,40 @@ const TerminalSfxController = () => {
       osc.stop(ctx.currentTime + when + 0.06);
     };
 
+    // CS:GO-style case-opening tick: a sharp mechanical click with a metallic ping.
+    const caseTick = (ctx: AudioContext, gain = 0.06) => {
+      const t0 = ctx.currentTime;
+      // Click body: very short high-passed noise burst.
+      const noiseBuf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.03), ctx.sampleRate);
+      const d = noiseBuf.getChannelData(0);
+      for (let i = 0; i < d.length; i += 1) d[i] = Math.random() * 2 - 1;
+      const noise = ctx.createBufferSource();
+      noise.buffer = noiseBuf;
+      const hp = ctx.createBiquadFilter();
+      hp.type = 'highpass';
+      hp.frequency.value = 2600;
+      const ng = ctx.createGain();
+      ng.gain.setValueAtTime(gain, t0);
+      ng.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.025);
+      noise.connect(hp);
+      hp.connect(ng);
+      ng.connect(ctx.destination);
+      noise.start(t0);
+      noise.stop(t0 + 0.03);
+      // Metallic ratchet ping on top.
+      const osc = ctx.createOscillator();
+      const og = ctx.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(2400, t0);
+      osc.frequency.exponentialRampToValueAtTime(1500, t0 + 0.02);
+      og.gain.setValueAtTime(gain * 0.5, t0);
+      og.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.03);
+      osc.connect(og);
+      og.connect(ctx.destination);
+      osc.start(t0);
+      osc.stop(t0 + 0.035);
+    };
+
     const metallicUnseal = (ctx: AudioContext) => {
       // Futuristic "unseal" sweep: filtered noise + rising digital tone.
       const noiseBuffer = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.24), ctx.sampleRate);
@@ -177,11 +211,11 @@ const TerminalSfxController = () => {
       if (!enabledRef.current || !unlockedRef.current) return;
       const now = performance.now();
       // Throttle ticks for long text.
-      if (now - lastTickMsRef.current < 28) return;
+      if (now - lastTickMsRef.current < 22) return;
       lastTickMsRef.current = now;
       const ctx = createCtx();
       if (!ctx) return;
-      beep(ctx, 1400, 0.015, 0.008);
+      caseTick(ctx);
     };
 
     const onFirstInteraction = () => {
@@ -189,6 +223,7 @@ const TerminalSfxController = () => {
       window.removeEventListener('pointerdown', onFirstInteraction);
       window.removeEventListener('keydown', onFirstInteraction);
       window.removeEventListener('touchstart', onFirstInteraction);
+      window.removeEventListener('wheel', onFirstInteraction);
     };
 
     const onSetEnabled = (e: Event) => {
@@ -218,6 +253,7 @@ const TerminalSfxController = () => {
     window.addEventListener('pointerdown', onFirstInteraction, { passive: true });
     window.addEventListener('keydown', onFirstInteraction, { passive: true });
     window.addEventListener('touchstart', onFirstInteraction, { passive: true });
+    window.addEventListener('wheel', onFirstInteraction, { passive: true });
     window.addEventListener('typewriter:tick', onTick as EventListener);
     window.addEventListener('terminal-sfx:set-enabled', onSetEnabled as EventListener);
 
@@ -225,6 +261,7 @@ const TerminalSfxController = () => {
       window.removeEventListener('pointerdown', onFirstInteraction);
       window.removeEventListener('keydown', onFirstInteraction);
       window.removeEventListener('touchstart', onFirstInteraction);
+      window.removeEventListener('wheel', onFirstInteraction);
       window.removeEventListener('typewriter:tick', onTick as EventListener);
       window.removeEventListener('terminal-sfx:set-enabled', onSetEnabled as EventListener);
       stopAmbient();

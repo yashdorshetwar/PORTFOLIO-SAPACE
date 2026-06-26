@@ -6,6 +6,8 @@ import { TypewriterEffect } from '../../components/portfolio/TypewriterEffect';
 import {
   home,
   about,
+  experience,
+  skills,
   projectsCaseStudies,
   research,
   productApp,
@@ -260,6 +262,122 @@ const PortfolioScrollPage: React.FC = () => {
               />
             </ScrollReveal>
           ))}
+          <ScrollReveal delay={120}>
+            <p className="text-xs uppercase tracking-[0.25em] text-silver/60 mt-10 mb-5 font-typewriter">Education</p>
+            <div className="space-y-5">
+              {identity.education.map((edu) => (
+                <div key={edu.degree} className="border-l-2 border-gloss-mid pl-5">
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                    <h3 className="text-silver-light font-display font-medium text-sm md:text-base">{edu.degree}</h3>
+                    <span className="text-silver/60 text-sm font-typewriter shrink-0">{edu.period}</span>
+                  </div>
+                  <p className="text-silver text-sm mt-1">
+                    {edu.school}
+                    {'gpa' in edu && edu.gpa ? <span className="text-silver/60"> · GPA {edu.gpa}</span> : null}
+                  </p>
+                  {'coursework' in edu && edu.coursework ? (
+                    <p className="text-silver/60 text-xs mt-1.5">{edu.coursework.join(' · ')}</p>
+                  ) : null}
+                </div>
+              ))}
+            </div>
+          </ScrollReveal>
+        </div>
+      </Chapter>
+
+      {/* Experience */}
+      <Chapter id="experience" minHeight={false} className="py-24 md:py-32">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6">
+          <ScrollReveal>
+            <TypewriterEffect
+              as="p"
+              text="Career"
+              className="text-xs uppercase tracking-[0.25em] text-silver/60 mb-4 font-typewriter"
+              wordDelay={0.14}
+            />
+            <TypewriterEffect
+              as="h2"
+              text="Experience"
+              className="section-title text-white mb-12 flex flex-wrap items-baseline gap-x-1"
+              wordDelay={0.12}
+              startDelayMs={120}
+            />
+          </ScrollReveal>
+          <div className="space-y-8">
+            {experience.map((job, i) => (
+              <ScrollReveal key={job.id} delay={i * 40}>
+                <article className="pointer-parallax-card border border-gloss-mid/40 rounded-xl p-6 md:p-8 bg-gloss/20 hover:border-accent/30 transition-colors duration-500">
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 mb-1">
+                    <h3 className="text-lg md:text-xl font-display font-semibold text-white">{job.role}</h3>
+                    <span className="text-silver/70 text-sm font-typewriter shrink-0">{job.period}</span>
+                  </div>
+                  <p className="text-accent text-sm font-medium mb-5">{job.company}</p>
+                  <ul className="space-y-3 text-silver text-sm md:text-base leading-relaxed">
+                    {job.bullets.map((b, j) => (
+                      <li key={j} className="flex items-start gap-3">
+                        <span className="text-glow-blue mt-1.5 shrink-0 text-xs">▸</span>
+                        <span className="flex-1 min-w-0">{b}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  {job.tech && (
+                    <div className="mt-5 flex flex-wrap gap-2">
+                      {job.tech.map((t) => (
+                        <span
+                          key={t}
+                          className="text-[11px] uppercase tracking-wider text-silver/70 border border-gloss-mid/60 rounded-full px-2.5 py-1"
+                        >
+                          {t}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </article>
+              </ScrollReveal>
+            ))}
+          </div>
+        </div>
+      </Chapter>
+
+      {/* Skills */}
+      <Chapter id="skills" minHeight={false} className="py-24 md:py-32">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6">
+          <ScrollReveal>
+            <TypewriterEffect
+              as="p"
+              text="Toolkit"
+              className="text-xs uppercase tracking-[0.25em] text-silver/60 mb-4 font-typewriter"
+              wordDelay={0.14}
+            />
+            <TypewriterEffect
+              as="h2"
+              text="Skills"
+              className="section-title text-white mb-12 flex flex-wrap items-baseline gap-x-1"
+              wordDelay={0.12}
+              startDelayMs={120}
+            />
+          </ScrollReveal>
+          <div className="grid sm:grid-cols-2 gap-5">
+            {skills.map((cat, i) => (
+              <ScrollReveal key={cat.group} delay={i * 30}>
+                <div className="border border-gloss-mid/40 rounded-xl p-5 bg-gloss/20 h-full">
+                  <h3 className="text-silver-light font-display font-medium text-sm uppercase tracking-wider mb-4">
+                    {cat.group}
+                  </h3>
+                  <div className="flex flex-wrap gap-2">
+                    {cat.items.map((s) => (
+                      <span
+                        key={s}
+                        className="text-xs text-silver border border-gloss-mid/60 rounded-md px-2.5 py-1 hover:border-accent/50 hover:text-silver-light transition-colors duration-300"
+                      >
+                        {s}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </ScrollReveal>
+            ))}
+          </div>
         </div>
       </Chapter>
 
@@ -372,7 +490,7 @@ const PortfolioScrollPage: React.FC = () => {
                 href={productApp.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-white hover:text-neon transition-colors"
+                className="text-white hover:text-accent transition-colors"
               >
                 DsYnc
               </a>
@@ -391,14 +509,24 @@ const PortfolioScrollPage: React.FC = () => {
               wordDelay={0.07}
               startDelayMs={220}
             />
-            <a
-              href={productApp.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-block text-glow-blue hover:text-neon transition-colors text-sm font-medium mb-8"
-            >
-              Visit Dsync website →
-            </a>
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 mb-8">
+              <a
+                href={productApp.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-block text-glow-blue hover:text-accent transition-colors text-sm font-medium"
+              >
+                Visit DsYnc website →
+              </a>
+              <a
+                href={productApp.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-silver hover:text-silver-light transition-colors text-sm font-medium"
+              >
+                <Github className="h-4 w-4" /> View code
+              </a>
+            </div>
 
           </ScrollReveal>
           <ul className="space-y-4 text-silver">
@@ -436,7 +564,7 @@ const PortfolioScrollPage: React.FC = () => {
                 href={afterHoursApp.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-white hover:text-neon transition-colors"
+                className="text-white hover:text-accent transition-colors"
               >
                 {afterHoursApp.title}
               </a>
@@ -449,14 +577,24 @@ const PortfolioScrollPage: React.FC = () => {
               startDelayMs={280}
               showCursor
             />
-            <a
-              href={afterHoursApp.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-block text-glow-blue hover:text-neon transition-colors text-sm font-medium"
-            >
-              Join AfterHours →
-            </a>
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+              <a
+                href={afterHoursApp.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-block text-glow-blue hover:text-accent transition-colors text-sm font-medium"
+              >
+                Join AfterHours →
+              </a>
+              <a
+                href={afterHoursApp.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-silver hover:text-silver-light transition-colors text-sm font-medium"
+              >
+                <Github className="h-4 w-4" /> View code
+              </a>
+            </div>
           </ScrollReveal>
         </div>
       </Chapter>
@@ -481,11 +619,25 @@ const PortfolioScrollPage: React.FC = () => {
             <TypewriterEffect
               as="p"
               text={leadership.summary}
-              className="text-silver leading-relaxed flex flex-wrap items-baseline gap-x-1"
+              className="text-silver leading-relaxed flex flex-wrap items-baseline gap-x-1 mb-12"
               wordDelay={0.03}
               startDelayMs={220}
             />
           </ScrollReveal>
+          <div className="space-y-6">
+            {leadership.items.map((item, i) => (
+              <ScrollReveal key={item.role} delay={i * 40}>
+                <div className="border-l-2 border-gloss-mid pl-5 hover:border-accent/60 transition-colors duration-500">
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                    <h3 className="text-silver-light font-display font-medium">{item.role}</h3>
+                    <span className="text-silver/60 text-sm font-typewriter shrink-0">{item.period}</span>
+                  </div>
+                  <p className="text-accent text-sm mb-2">{item.org}</p>
+                  <p className="text-silver text-sm md:text-base leading-relaxed">{item.detail}</p>
+                </div>
+              </ScrollReveal>
+            ))}
+          </div>
         </div>
       </Chapter>
 
@@ -584,6 +736,12 @@ const PortfolioScrollPage: React.FC = () => {
               startDelayMs={160}
               showCursor
             />
+            <div className="mb-10 flex justify-center">
+              <span className="inline-flex items-center gap-2 rounded-full border border-accent/40 bg-accent/5 px-4 py-1.5 text-sm text-silver-light">
+                <span className="h-2 w-2 rounded-full bg-accent animate-pulse" aria-hidden />
+                {identity.availability}
+              </span>
+            </div>
             <div className="flex flex-wrap justify-center gap-10 text-silver">
               <a
                 href={`mailto:${contact.email}`}

@@ -7,6 +7,8 @@ import { useScrollSpy, scrollToSection, type SectionId } from '../../hooks/useSc
 const navItems: { id: SectionId; label: string; href?: string }[] = [
   { id: 'home', label: 'Home' },
   { id: 'about', label: 'About' },
+  { id: 'experience', label: 'Experience' },
+  { id: 'skills', label: 'Skills' },
   { id: 'projects', label: 'Projects' },
   { id: 'research', label: 'Research' },
   { id: 'product', label: 'Product' },

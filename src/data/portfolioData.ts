@@ -1,30 +1,100 @@
 export const identity = {
   name: 'Yash Dorshetwar',
   location: 'Tempe, Arizona',
-  email: 'ydoorshet@asu.edu',
+  email: 'ydorshet@asu.edu',
   linkedin: 'https://linkedin.com/in/yash-dorshetwar-55a983191',
-  github: 'https://github.com/YaSH2020-STAR',
-  role: 'Applied AI Engineer | Data Science & ML Systems',
+  github: 'https://github.com/yashdorshetwar',
+  website: 'https://yashdorshetwar.netlify.app',
+  role: 'AI Engineer · Applied ML & Data Science',
+  availability: 'Open to full-time AI/ML & Data Science roles',
   education: [
-    { degree: 'MS in Robotics & Autonomous Systems (AI)', school: 'Arizona State University', period: '2024–2026' },
-    { degree: 'BTech in Artificial Intelligence', school: undefined, period: '2019–2023' },
+    {
+      degree: 'M.S. in Robotics & Autonomous Systems (Artificial Intelligence)',
+      school: 'Arizona State University',
+      location: 'Tempe, AZ',
+      period: 'Aug 2024 to May 2026',
+      gpa: '3.7 / 4.0',
+      coursework: ['Machine Learning', 'Deep Learning', 'Artificial Intelligence', 'Data Processing at Scale', 'Robotic Systems'],
+    },
+    {
+      degree: 'B.Tech in Artificial Intelligence',
+      school: 'G.H. Raisoni Institute of Engineering and Technology',
+      period: 'Aug 2019 to Jun 2023',
+      gpa: '7.89 / 10',
+    },
   ],
 } as const;
 
 export const home = {
   headline: 'Building Intelligent Systems That Learn, Adapt, and Scale',
-  subheading: 'Applied AI Engineer & Data Science · Robotics graduate student at Arizona State University',
-  intro: 'I design and deploy intelligent systems: from data science and ML pipelines to NLP powered automation and full stack applications. My work bridges data, AI research, and real world impact.',
+  subheading: 'AI Engineer at Plan Notice · Applied ML & Data Science · M.S. AI @ Arizona State University',
+  intro: 'I design and ship production AI: GenAI pipelines, ML systems, and full stack products. Currently the sole engineer behind a self hosted platform that turns dense compliance documents into narrated explainer videos.',
   cta: 'Get in touch',
 } as const;
 
 export const about = {
   paragraphs: [
-    'I am an Applied AI Engineer with a strong foundation in data science, currently pursuing a Master\'s degree in Robotics and Autonomous Systems (Artificial Intelligence) at Arizona State University. My work focuses on machine learning systems, data-driven solutions, intelligent automation, and scalable AI.',
-    'I enjoy turning raw data into insight: from exploratory analysis and modeling to deployable systems. Data science and engineering go hand in hand in how I approach problems.',
-    'Beyond technology, I\'ve led large student organizations, managed teams, and organized events at scale: shaping how I think about leadership, systems, and impact.',
+    'I\'m an AI Engineer focused on taking machine learning systems from prototype to production. Today I\'m the sole engineer building a self hosted GenAI platform at Plan Notice that turns dense 401(k) compliance notices into narrated explainer videos, owning the full stack from PDF ingestion to automated rendering.',
+    'Before that I worked across the data science stack: customer analytics pipelines, segmentation models, and production NLP chatbots during internships at Konverge.AI and Technobase. I\'m completing an M.S. in Robotics & Autonomous Systems (AI) at Arizona State University.',
+    'I care about systems that are robust, measurable, and actually used. I\'ve also led large student organizations and run events at scale, which shapes how I think about ownership and impact beyond code.',
   ],
 } as const;
+
+export interface Experience {
+  id: string;
+  role: string;
+  company: string;
+  period: string;
+  bullets: string[];
+  tech?: string[];
+}
+
+export const experience: Experience[] = [
+  {
+    id: 'plan-notice',
+    role: 'AI Engineer',
+    company: 'Plan Notice',
+    period: 'May 2026 to Present',
+    bullets: [
+      'Sole engineer building a self hosted AI platform that turns dense 401(k) compliance notices into narrated explainer videos, cutting cost per generated video ~75% (from ~$10 to ~$2.50).',
+      'Automated scriptwriting and narration with an LLM workflow (document parsing, plain language script generation, text to speech) and configurable avatars, removing manual recording for the team.',
+      'Shipped the full stack from PDF ingestion to automated rendering, taking the product from prototype to production.',
+    ],
+    tech: ['FastAPI', 'Temporal', 'Python', 'FFmpeg', 'PostgreSQL', 'Redis', 'Next.js', 'LLMs', 'TTS'],
+  },
+  {
+    id: 'konverge',
+    role: 'Data Science Intern',
+    company: 'Konverge.AI',
+    period: 'Aug 2022 to Jul 2023',
+    bullets: [
+      'Engineered an end to end customer analytics pipeline over 10,000+ consumer profiles, improving predictive model accuracy 22% with ensemble methods (Random Forest, XGBoost).',
+      'Built a K-means segmentation model (5 distinct segments) that lifted conversion 15% and helped optimize $500K in annual marketing spend.',
+      'Automated ETL across 50K+ daily records for 65% less preprocessing time, and built Tableau dashboards surfacing $200K in revenue optimization opportunities.',
+    ],
+    tech: ['Python', 'scikit-learn', 'XGBoost', 'K-means', 'ETL', 'Tableau'],
+  },
+  {
+    id: 'technobase',
+    role: 'Artificial Intelligence Intern',
+    company: 'Technobase IT Solutions',
+    period: 'Jun 2022 to Aug 2022',
+    bullets: [
+      'Designed an NLP chatbot using intent classification across 200+ workflows, reaching 88% accuracy and cutting response times 35%.',
+      'Deployed a production chatbot handling 500+ daily queries at a 92% autonomous resolution rate, eliminating ~15 manual hours/week and improving customer satisfaction 28%.',
+    ],
+    tech: ['NLP', 'Intent Classification', 'Python'],
+  },
+];
+
+export const skills: { group: string; items: string[] }[] = [
+  { group: 'Languages', items: ['Python', 'SQL', 'R', 'JavaScript'] },
+  { group: 'Generative AI & LLMs', items: ['LLMs', 'RAG', 'Prompt Engineering', 'Multi-Agent Workflows', 'LangChain', 'LangGraph', 'Anthropic Claude API', 'Document Parsing', 'Text to Speech'] },
+  { group: 'Machine Learning & AI', items: ['scikit-learn', 'TensorFlow', 'PyTorch', 'Keras', 'XGBoost', 'Random Forest', 'CNN', 'RNN', 'LSTM', 'Transfer Learning'] },
+  { group: 'Data Science', items: ['Pandas', 'NumPy', 'OpenCV', 'Data Wrangling', 'Feature Engineering', 'A/B Testing', 'Statistical Analysis'] },
+  { group: 'MLOps & Tools', items: ['FastAPI', 'Docker', 'Git', 'Flask', 'Temporal', 'SQLAlchemy', 'Pydantic', 'Alembic', 'AWS (S3) / MinIO', 'Redis', 'ETL Pipelines', 'CI/CD', 'pytest'] },
+  { group: 'Visualization & Databases', items: ['Tableau', 'Matplotlib', 'Seaborn', 'Power BI', 'MySQL', 'PostgreSQL'] },
+];
 
 export interface CaseStudy {
   id: string;
@@ -39,79 +109,91 @@ export interface CaseStudy {
 
 export const projectsCaseStudies: CaseStudy[] = [
   {
-    id: 'applied-ml-research',
-    title: 'Applied ML Research',
-    problem: 'Research and production requirements for robust, scalable temporal and behavioral modeling.',
-    approach: 'Designed and implemented PyTorch based pipelines for temporal modeling with emphasis on real world constraints and reproducibility.',
-    tech: ['PyTorch', 'Temporal modeling', 'Python', 'MLOps'],
-    impact: 'Foundation for ongoing research and deployable prototypes.',
+    id: 'goods-connect',
+    title: 'Goods Connect: Smart B2B Platform',
+    problem: 'Suppliers and buyers needed faster, smarter matching and inventory optimization, built under hackathon time pressure.',
+    approach: 'Architected a supplier matching and inventory optimization system using machine learning matching logic served through a Flask API, with a clear UX.',
+    tech: ['Machine Learning', 'Flask', 'APIs', 'Matching Algorithms'],
+    impact: 'Won 1st place out of 25+ teams at the PI Academy Hackathon, ASU.',
   },
   {
-    id: 'customer-segmentation',
-    title: 'Customer Segmentation',
-    problem: 'Need to drive actionable insights from large scale user behavior data.',
-    approach: 'Built segmentation and recommendation pipelines on 10k+ users, with A/B testing and metric driven iteration.',
-    tech: ['Python', 'Clustering', 'Recommendation systems', 'Data pipelines'],
-    impact: '15–20% ROI lift from targeted interventions.',
+    id: 'ai-edu',
+    title: 'AI-EDU: Intelligent Education Assistant',
+    problem: 'Students needed personalized study paths instead of one size fits all course material.',
+    approach: 'Designed an AI driven personalized learning platform using NLP and recommendation systems to generate adaptive study paths.',
+    tech: ['NLP', 'Recommendation Systems', 'Python'],
+    impact: 'Served 300+ students with an 85% engagement rate.',
   },
   {
     id: 'mental-health-monitoring',
     title: 'Mental Health Monitoring System',
-    problem: 'Early detection and support for mental wellness from behavioral and textual signals.',
-    approach: 'LSTM-based sequence modeling with careful feature engineering and ethical safeguards.',
-    tech: ['LSTM', 'NLP', 'Python', 'PyTorch'],
-    impact: '89% F1 on validation; framework for low friction monitoring.',
-  },
-  {
-    id: 'ezee-voice',
-    title: 'Ezee – Voice Automation',
-    problem: 'Hands free, reliable voice driven automation for workflows.',
-    approach: 'End-to-end voice pipeline with robust ASR and intent handling.',
-    tech: ['Speech', 'NLP', 'Automation', 'Python'],
-    impact: '92% accuracy in target scenarios.',
-  },
-  {
-    id: 'goods-connect',
-    title: 'Goods Connect',
-    problem: 'Hackathon challenge: efficient matching and logistics for goods.',
-    approach: 'Full-stack solution with matching logic and clear UX under time constraints.',
-    tech: ['Full-stack', 'React', 'APIs', 'Matching algorithms'],
-    impact: 'Hackathon winner.',
+    problem: 'Early, low friction detection of mental wellness signals from behavioral and textual data.',
+    approach: 'LSTM based sequence modeling with careful feature engineering and ethical safeguards built in.',
+    tech: ['LSTM', 'NLP', 'PyTorch', 'Python'],
+    impact: '89% F1 on validation, a framework for low friction monitoring.',
   },
 ];
 
 export const productApp = {
-  title: 'DsYnc: Intelligent Data & Workflow Synchronization',
-  tagline: 'Proof that I can ship real products, not just models.',
+  title: 'DsYnc: AI-Driven GPS Companion',
+  tagline: 'Proof that I ship real products, not just models.',
   url: 'https://dsyync.netlify.app/',
+  github: 'https://github.com/yashdorshetwar/dsync',
   points: [
-    'Full stack application with end to end ownership',
-    'Backend APIs and scalable architecture',
-    'Cloud deployment and operations',
+    'Real time group navigation with live location sync over WebSockets.',
+    'Predictive ETA modeling so groups can coordinate while on the move.',
+    'Full stack build with end to end ownership and cloud deployment.',
   ],
 } as const;
 
 export const afterHoursApp = {
-  title: 'AfterHours',
+  title: 'AfterHours: Social Connection Platform',
   description:
-    'AfterHours rethinks how people make friends as adults. By replacing one-off events with small, consistent group meetups, it creates a system where relationships can naturally develop over time; no feeds, no performance, just real connection.',
+    'AfterHours rethinks how people make friends as adults. A full stack web app that matches people into small, consistent weekly groups by city and availability, with user accounts, group matching, and event hosting. No feeds, no performance, just real connection.',
   url: 'https://afterrhours.netlify.app/',
+  github: 'https://github.com/yashdorshetwar/Afterhours',
 } as const;
 
 
 export const research = {
   interests: [
-    'Data science & ML systems',
-    'Temporal & behavioral modeling',
+    'Generative AI & LLM systems',
+    'Applied ML & data driven products',
     'NLP & human centered AI',
     'AI for social good',
   ],
-  current: 'Ongoing applied ML and data science research using PyTorch, with focus on robustness, scalability, and real world constraints.',
+  current: 'Applied work at the intersection of GenAI and production systems: robust, scalable pipelines that turn unstructured data into usable output under real world constraints.',
 } as const;
 
+export interface LeadershipItem {
+  role: string;
+  org: string;
+  period: string;
+  detail: string;
+}
+
 export const leadership = {
-  summary: 'Led large student organizations, managed teams, and organized events at scale. This experience shapes how I think about leadership, systems, and impact beyond code.',
-  // Can add bullets or highlights here if you have specific roles/events
+  summary: 'Beyond engineering, I\'ve led large student organizations, managed teams, and run events at scale, experience that shapes how I think about leadership, systems, and impact.',
+  items: [
+    {
+      role: 'PR Director, Coalition of International Students',
+      org: 'Arizona State University',
+      period: '2023 to 2024',
+      detail: 'Orchestrated 8+ large scale events for 5,000+ students (60% participation) and led 15+ volunteers on a $50K budget.',
+    },
+    {
+      role: 'Peer Admission Representative',
+      org: 'Arizona State University',
+      period: 'Apr 2025 to May 2026',
+      detail: 'Ran 50+ outreach sessions for 1,000+ prospective students using Salesforce CRM and Stova.',
+    },
+    {
+      role: 'Invited Representative, International Student Graduation',
+      org: 'Arizona State University',
+      period: 'May 2025',
+      detail: 'Selected among 5,000+ students to share the stage with the Vice President of ASU.',
+    },
+  ] as LeadershipItem[],
 } as const;
 
 export const odyssey = {

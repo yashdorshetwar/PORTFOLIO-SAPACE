@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 
-const SECTION_IDS = ['home', 'about', 'projects', 'research', 'product', 'leadership', 'odyssey', 'contact'] as const;
+const SECTION_IDS = ['home', 'about', 'experience', 'skills', 'projects', 'research', 'product', 'leadership', 'odyssey', 'contact'] as const;
 export type SectionId = (typeof SECTION_IDS)[number];
 
 export function useScrollSpy(offset = 0.2): SectionId | null {

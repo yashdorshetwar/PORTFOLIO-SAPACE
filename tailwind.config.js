@@ -18,6 +18,9 @@ export default {
         'silver-light': '#e0e0e8',
         'glow-blue': '#4a6cf7',
         'glow-violet': '#8b5cf6',
+        /* Portfolio accent (electric cyan / indigo) */
+        'accent': '#22d3ee',
+        'accent-soft': '#818cf8',
         'dsync-orange': '#F97316',
         'dsync-teal': '#14B8A6',
         /* Mechanical Gen Z portfolio */
@@ -32,7 +35,7 @@ export default {
       fontFamily: {
         'montserrat': ['Montserrat', 'sans-serif'],
         'open-sans': ['Open Sans', 'sans-serif'],
-        'display': ['Syne', 'sans-serif'],
+        'display': ['"Space Grotesk"', 'sans-serif'],
         'body': ['DM Sans', 'sans-serif'],
         'typewriter': ['"Courier Prime"', 'Courier New', 'Courier', 'monospace'],
       },
