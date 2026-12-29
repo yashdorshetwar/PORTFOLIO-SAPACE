@@ -59,8 +59,6 @@ a:focus-visible { outline: 2px solid var(--stone); outline-offset: 4px; }
 .solve { position: relative; height: calc(100svh - 4.5rem); min-height: 34rem; max-height: 58rem; padding: clamp(2.5rem, 9svh, 6rem) var(--gutter) 0; overflow: hidden; background: linear-gradient(#fff, var(--sky) 70%); }
 .solve h2 { position: relative; width: fit-content; max-width: 13em; margin-inline: auto; text-align: center; font-size: clamp(2.1rem, 4.6vw, 4.1rem); }
 .scene { position: absolute; inset: 0; width: 100%; }
-.pause { position: absolute; z-index: 1; left: var(--edge); bottom: 0.75rem; min-height: 2rem; font-weight: 500; text-decoration: underline; text-underline-offset: 0.25em; }
-.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 h4 { font-family: var(--display); font-weight: 400; font-size: 1.35rem; line-height: 1.25; }
 .proof { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem clamp(1.5rem, 4vw, 4rem); padding-top: clamp(2.75rem, 5vw, 4rem); }

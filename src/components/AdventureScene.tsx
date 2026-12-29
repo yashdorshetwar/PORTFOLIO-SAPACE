@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { COLORS as C, line, person, walkPose, wing, type Look } from './figures';
 
 /**
  * People line up on a suspension bridge to bring Yash a question. He thinks, then gives them the answer,
- * and they leave happy. Around them: climbing, bungee jumping, kayaking, diving, and a skydiver who jumps from a plane, lands and walks off.
- * Every position is a function of time, so pausing is exact.
+ * and they walk on. Around them: a traveler photographing birds, bungee jumping, kayaking, diving, and a
+ * skydiver who jumps from a plane, lands and walks off.
+ * Every position is a function of time, so the scene can hold still for people who ask for less motion.
  */
 const looks: Look[] = [
   { shirt: C.ink, legs: C.sand, skin: '#b87a55', hair: '#1d1411', pack: '#d9743f' },
@@ -22,7 +23,6 @@ const questions = [
 ];
 const TURN = 7.5; // seconds each person gets
 const BUNGEE = 20.5; // seconds for one jump and the climb back
-const CHEER = 4.9; // when a happy visitor stops cheering and walks on
 const JUMP = 18; // seconds from one plane to the next
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 const clamp = (v: number, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v));
@@ -30,15 +30,11 @@ const ease = (k: number) => k * k * (3 - 2 * k);
 
 export default function AdventureScene() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [paused, setPaused] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const pausedRef = useRef(paused);
-  pausedRef.current = paused;
-
   useEffect(() => {
     const canvas = canvasRef.current, host = canvas?.parentElement, ctx = canvas?.getContext('2d');
     if (!canvas || !host || !ctx) return;
     let w = 0, h = 0, s = 1, t = TURN * 4 + 0.3, last = 0, frame = 0, visible = true;
-    let sideL = 0, sideR = 0, topL = 0, topR = 0, bridge = 0, water = 0, tower = 0, towerH = 0, planeY = 0, tight = false;
+    let sideL = 0, sideR = 0, topL = 0, topR = 0, bridge = 0, water = 0, tower = 0, towerH = 0, planeY = 0, birdY = 0, tight = false;
     const sag = (x: number) => {
       // The deck rests on the pier, so each side hangs a little on its own
       const [a, b] = x < tower ? [sideL, tower] : [tower, w - sideR];
@@ -78,7 +74,7 @@ export default function AdventureScene() {
       ctx.lineTo(w, water + 12 * s); ctx.fill();
 
       // Plane, crossing left to right. The skydiver jumps as it passes over the left rock.
-      const j = (t - TURN * 4) % JUMP, land = sideL * 0.5, pace = w / 10;
+      const j = (t - TURN * 4) % JUMP, land = sideL * 0.4, pace = w / 10;
       const planeX = pace * j - 60 * s, jumpAt = (land - 14 * s + 60 * s) / pace;
       if (planeX < w + 60 * s) {
         const at = (x: number, y: number): [number, number] => [planeX + x * s, planeY + (y + Math.sin(t * 1.6) * 1.5) * s];
@@ -92,6 +88,14 @@ export default function AdventureScene() {
         line(ctx, C.ink, 1.6 * s, at(33, -11 * Math.abs(Math.sin(t * 23)) - 2), at(33, 11 * Math.abs(Math.sin(t * 23)) + 2));
         for (const x of [-4, 16]) { ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(...at(x, 12), 3 * s, 0, Math.PI * 2); ctx.fill(); }
       }
+
+      // Birds gliding past the traveler
+      const flight = (t * 0.032 + 0.24) % 1;
+      [[0, 0], [-26, -11], [-30, 10], [-54, -20], [-60, 17]].forEach(([dx, dy], i) => {
+        const x = lerp(-20 * s, w + 90 * s, flight) + dx * s, y = birdY + dy * s + Math.sin(t * 0.8 + i) * 4 * s, beat = Math.sin(t * 6 + i * 1.3), size = (i ? 8 : 9.5) * s;
+        ctx.strokeStyle = C.ink; ctx.lineWidth = 1.8 * s; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x - size, y - beat * 4.5 * s);
+        ctx.quadraticCurveTo(x - size * 0.45, y - 4 * s - beat * 2 * s, x, y); ctx.quadraticCurveTo(x + size * 0.45, y - 4 * s - beat * 2 * s, x + size, y - beat * 4.5 * s); ctx.stroke();
+      });
 
       // Masonry pier under the middle of the bridge, down into the water
       const deck = bridge + 9 * s, foot = water + 14 * s;
@@ -122,8 +126,7 @@ export default function AdventureScene() {
       for (let n = turn - 1; n <= turn + 3; n += 1) {
         const at = t - n * TURN, look = looks[1 + (n % 3)];
         let x = front, moving = false;
-        const happy = at > 3.4, cheer = happy && at < CHEER;
-        if (at > CHEER) { x = front + (at - CHEER) * speed; moving = true; }
+        if (at > 3.2) { x = front + (at - 3.2) * speed; moving = true; }
         else if (at < -2 * TURN) { x = lerp(sideL - 40 * s, front - 2 * gap, clamp((at + 3 * TURN) / TURN)); moving = true; }
         else if (at < 0) {
           const wait = -at % TURN, slot = Math.floor(-at / TURN);
@@ -131,19 +134,7 @@ export default function AdventureScene() {
         }
         if (x > w - sideR + 30 * s) continue;
         const asking = at >= -0.2 && at < 2.6;
-        const hop = cheer ? Math.abs(Math.sin((at - 3.4) * 6.28)) * 9 * s : happy ? Math.abs(Math.sin((x / s) * 0.16)) * 2.5 * s : 0;
-        const y = sag(x) - 19 * s - hop, joy = Math.sin(t * 9) * 0.2;
-        if (happy) {
-          // A smile over the head, all the way out
-          const fx = x, fy = y - 46 * s, size = 7.5 * s * ease(clamp((at - 3.4) / 0.35));
-          ctx.fillStyle = '#f6c667'; ctx.beginPath(); ctx.arc(fx, fy, size, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = C.ink;
-          for (const side of [-1, 1]) { ctx.beginPath(); ctx.arc(fx + side * size * 0.36, fy - size * 0.22, size * 0.14, 0, Math.PI * 2); ctx.fill(); }
-          ctx.strokeStyle = C.ink; ctx.lineWidth = Math.max(1, size * 0.16); ctx.beginPath(); ctx.arc(fx, fy + size * 0.05, size * 0.52, 0.25, Math.PI - 0.25); ctx.stroke();
-        }
-        person(ctx, x, y, s, look, cheer ? { back: [-2.5 - joy, -2.8 - joy], front: [2.5 + joy, 2.8 + joy], legBack: [-0.25, -0.35], legFront: [0.25, 0] }
-          : happy ? { ...walkPose((x / s) * 0.16, false), front: [2.4 + joy, 2.8 + joy] }
-          : moving ? walkPose((x / s) * 0.16, false)
+        person(ctx, x, sag(x) - 19 * s, s, look, moving ? walkPose((x / s) * 0.16, false)
           : { back: [-0.1, 0.1], front: asking ? [1.2 + Math.sin(t * 5) * 0.15, 2.1] : [0.15, 0.3], legBack: [-0.08, 0], legFront: [0.1, 0] });
       }
       // Deck: planks on a steel beam
@@ -229,12 +220,25 @@ export default function AdventureScene() {
         }
       }
 
-      // Climber on the left face: up slowly, down on the rope
-      const c = t % 20, up = c < 14 ? c / 14 : 1 - ease((c - 14) / 6);
-      const cy = lerp(bridge - 44 * s, topL + 38 * s, up), grip = c < 14 ? Math.sin(t * 2.6) : 0;
-      const cx = sideL * lerp(1.045, 1.0, clamp((bridge - cy) / (bridge - topL))) + 5 * s;
-      line(ctx, C.ink, 1.2, [sideL * 0.96, topL + 2 * s], [cx - 2 * s, cy], [cx + 4 * s, bridge - 4 * s]);
-      person(ctx, cx, cy, s, { ...looks[2], shirt: C.deep, helmet: C.stone }, { flip: true, lean: -0.12, back: [2.5 + grip * 0.35, 2.8 + grip * 0.2], front: [2.5 - grip * 0.35, 2.8 - grip * 0.2], legBack: [1.3 + grip * 0.4, -0.3], legFront: [1.3 - grip * 0.4, -0.3] });
+      // Traveler near the edge of the left rock, with a camping backpack, photographing the birds
+      const tx = sideL * 0.8, tall = 1.2 * s, ty = ground(tx) - 19 * tall, shot = t % 6, raise = ease(clamp(shot / 0.5)) * (1 - ease(clamp((shot - 4.6) / 0.5)));
+      const box = (color: string, x: number, y: number, bw: number, bh: number, round = 1.5) => { ctx.fillStyle = color; ctx.beginPath(); ctx.roundRect(x, y, bw, bh, round); ctx.fill(); };
+      ctx.save(); ctx.translate(tx, ty); ctx.scale(tall, tall); ctx.rotate(-0.06 * raise);
+      box('#5d6f4e', -15.5, -21, 11.5, 20, 3.5); box('#46573a', -17.5, -13, 5, 9, 2); box('#46573a', -15.5, -17, 11.5, 2, 0);
+      box(C.sand, -17, -25.5, 13.5, 5, 2.5); box('#f6c667', -16, -1.5, 12, 4, 2);
+      ctx.restore();
+      person(ctx, tx, ty, tall, { shirt: C.stone, legs: '#6b5a48', skin: '#d9a47c', hair: '#5a3420' }, { lean: -0.06 * raise, back: [lerp(0.5, 1.3, raise), lerp(1.4, 2.7, raise)], front: [lerp(0.6, 1.45, raise), lerp(1.5, 2.75, raise)], legBack: [-0.16, -0.05], legFront: [0.2, 0.05] });
+      ctx.save(); ctx.translate(tx, ty); ctx.scale(tall, tall); ctx.rotate(-0.06 * raise);
+      box(C.sand, -4.6, -30.5, 9.6, 5, 2.5); box(C.sand, -7.5, -26.6, 16, 1.9, 1);
+      const camX = lerp(8, 5.2, raise), camY = lerp(-13, -23.6, raise);
+      box(C.ink, camX, camY, 6.5, 5, 1); box(C.ink, camX + 6, camY + 0.8, 3.6, 3.4, 0.8); box(C.water, camX + 9.2, camY + 1.2, 0.9, 2.6, 0.4);
+      const flash = Math.max(...[1.6, 3.4].map((at) => clamp(1 - Math.abs(shot - at) / 0.14)));
+      if (flash > 0) {
+        ctx.globalAlpha = flash; ctx.fillStyle = '#fff'; ctx.strokeStyle = '#f6c667'; ctx.lineWidth = 0.7; ctx.beginPath();
+        for (let i = 0; i < 16; i += 1) { const a = (i / 16) * Math.PI * 2, q = i % 2 ? 2.6 : 7; ctx.lineTo(camX + 11 + Math.cos(a) * q, camY + 1 + Math.sin(a) * q); }
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+      ctx.restore();
 
       // Kayaker, paddling back and forth under the bridge and partly behind the waves
       const lap = t * 0.09, kx = lerp(sideL * 1.35, w - sideR * 1.45, 0.5 - 0.5 * Math.cos(lap)), ky = water + 2 * s + Math.sin(t * 1.4) * 1.6 * s, kd = Math.sin(lap) >= 0 ? 1 : -1;
@@ -310,6 +314,7 @@ tower = w / 2 + Math.min(40 * s, (w - sideL - sideR) * 0.14);
       const wall = Math.max(150 * s, h * 0.27);
       topL = small ? Math.max(introBottom + 58 * s, bridge - wall) : bridge - wall;
       topR = small ? topL - 8 * s : topL - 34 * s;
+      birdY = Math.max(introBottom + (small ? 66 : 34) * s, topL - 52 * s);
       draw();
     };
 
@@ -317,7 +322,7 @@ tower = w / 2 + Math.min(40 * s, (w - sideL - sideR) * 0.14);
       frame = requestAnimationFrame(tick);
       const dt = Math.min((now - last) / 1000, 0.05);
       last = now;
-      if (pausedRef.current || !visible) return;
+      if (!visible) return;
       t += dt; draw();
     };
     const sizes = new ResizeObserver(resize);
@@ -325,16 +330,14 @@ tower = w / 2 + Math.min(40 * s, (w - sideL - sideR) * 0.14);
     const seen = new IntersectionObserver(([entry]) => { visible = entry.intersectionRatio >= 0.3; }, { threshold: [0, 0.3] });
     seen.observe(canvas);
     document.fonts.ready.then(resize);
-    frame = requestAnimationFrame(tick);
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!calm) frame = requestAnimationFrame(tick);
     return () => {
       cancelAnimationFrame(frame); sizes.disconnect(); seen.disconnect();
     };
   }, []);
 
   return (
-    <>
-      <canvas ref={canvasRef} className="scene" aria-hidden="true" />
-      <button type="button" className="pause" onClick={() => setPaused((value) => !value)}>{paused ? 'Play' : 'Pause'}<span className="sr-only"> animation</span></button>
-    </>
+    <canvas ref={canvasRef} className="scene" aria-hidden="true" />
   );
 }
