@@ -3,7 +3,7 @@ import { COLORS as C, line, person, walkPose, wing, type Look } from './figures'
 
 /**
  * People line up on a suspension bridge to bring Yash a question. He thinks, then gives them the answer.
- * Around them are three quiet adventures: paragliding, climbing and diving.
+ * Around them: paragliding, climbing, diving, and a skydiver who jumps from a plane, lands and walks off.
  * Every position is a function of time, so pausing is exact.
  */
 const looks: Look[] = [
@@ -21,6 +21,7 @@ const questions = [
   ['Who can supply this?', 'I can match you.'],
 ];
 const TURN = 7.5; // seconds each person gets
+const JUMP = 18; // seconds from one plane to the next
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 const clamp = (v: number, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v));
 const ease = (k: number) => k * k * (3 - 2 * k);
@@ -35,7 +36,7 @@ export default function AdventureScene() {
     const canvas = canvasRef.current, host = canvas?.parentElement, ctx = canvas?.getContext('2d');
     if (!canvas || !host || !ctx) return;
     let w = 0, h = 0, s = 1, t = TURN * 4 + 0.3, last = 0, frame = 0, visible = true;
-    let sideL = 0, sideR = 0, topL = 0, topR = 0, bridge = 0, water = 0, tower = 0, towerH = 0, tight = false;
+    let sideL = 0, sideR = 0, topL = 0, topR = 0, bridge = 0, water = 0, tower = 0, towerH = 0, planeY = 0, tight = false;
     const sag = (x: number) => {
       // The deck rests on the pier, so each side hangs a little on its own
       const [a, b] = x < tower ? [sideL, tower] : [tower, w - sideR];
@@ -74,8 +75,24 @@ export default function AdventureScene() {
         .forEach(([x, y]) => ctx.lineTo(w * x, water - h * y * 0.75));
       ctx.lineTo(w, water + 12 * s); ctx.fill();
 
+      // Plane, crossing left to right. The skydiver jumps as it passes over the left rock.
+      const j = (t - TURN * 4) % JUMP, land = sideL * 0.5, pace = w / 10;
+      const planeX = pace * j - 60 * s, jumpAt = (land - 14 * s + 60 * s) / pace;
+      if (planeX < w + 60 * s) {
+        const at = (x: number, y: number): [number, number] => [planeX + x * s, planeY + (y + Math.sin(t * 1.6) * 1.5) * s];
+        const shape = (color: string, ...points: [number, number][]) => { ctx.fillStyle = color; ctx.beginPath(); points.forEach(([x, y], i) => (i ? ctx.lineTo(...at(x, y)) : ctx.moveTo(...at(x, y)))); ctx.fill(); };
+        shape(C.stoneDark, [-34, -2], [-42, -17], [-33, -17], [-22, -4]);
+        shape(C.stone, [-38, -4], [-16, -8], [2, -13], [15, -11], [22, -5], [31, -3], [31, 4], [22, 8], [-8, 8]);
+        shape(C.white, [-36, -1], [31, 0], [31, 2], [-30, 2]);
+        shape(C.sky, [5, -10], [14, -8.5], [19, -4], [5, -4]);
+        shape(C.ink, [-19, -14], [15, -14], [18, -11.5], [-20, -11.5]);
+        line(ctx, C.ink, 1.3 * s, at(-3, -12), at(2, 6));
+        line(ctx, C.ink, 1.6 * s, at(33, -11 * Math.abs(Math.sin(t * 23)) - 2), at(33, 11 * Math.abs(Math.sin(t * 23)) + 2));
+        for (const x of [-4, 16]) { ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(...at(x, 12), 3 * s, 0, Math.PI * 2); ctx.fill(); }
+      }
+
       // Paraglider, top right
-      const small = w < 700, gx = w * (small ? 0.8 : 0.915) + Math.sin(t * 0.22) * w * (small ? 0.05 : 0.02), gy = h * (small ? 0.068 : w < 900 ? 0.08 : 0.12) + Math.sin(t * 0.44) * h * 0.012, tilt = Math.cos(t * 0.22) * 0.16;
+      const small = w < 700, gx = w * (small ? 0.8 : 0.915) + Math.sin(t * 0.22) * w * (small ? 0.05 : 0.02), gy = h * (small ? 0.068 : w < 900 ? 0.13 : 0.17) + Math.sin(t * 0.44) * h * 0.012, tilt = Math.cos(t * 0.22) * 0.16;
       wing(ctx, gx, gy, s * (w < 700 ? 0.72 : 1.15), 52, 46, tilt, [C.stone, C.deep], 18);
       person(ctx, gx - Math.sin(tilt) * 24 * s, gy + (w < 700 ? 25 : 34) * s, s * (w < 700 ? 0.7 : 0.9), { ...looks[3], helmet: C.white }, { flip: Math.cos(t * 0.22) < 0, lean: -0.35, back: [2.7, 2.9], front: [2.9, 3], legBack: [1.35, 0.7], legFront: [1.5, 0.9] });
 
@@ -149,6 +166,30 @@ export default function AdventureScene() {
       strata(-1, sideR, topR);
       strata(1, sideL, topL);
 
+      // Skydiver: free fall, canopy, touchdown on the rock, then a walk off the screen
+      const drop = j - jumpAt, down = 7.5;
+      const ground = (x: number) => topL + (x < sideL * 0.3 ? lerp(4, -7, clamp(x / (sideL * 0.3))) : lerp(-7, 0, clamp((x / sideL - 0.3) / 0.32))) * s;
+      if (drop >= 0) {
+        const diver: Look = { ...looks[2], shirt: C.deep, legs: C.ink, helmet: C.stone, pack: C.stoneDark };
+        const goal = ground(land) - 19 * s, from = planeY + 14 * s, openY = lerp(from, goal, 0.3);
+        if (drop < down) {
+          const free = drop < 1.1, sway = free ? 0 : Math.sin((drop - 1.1) * 1.3) * 0.1 * clamp(down - drop);
+          const y = free ? lerp(from, openY, (drop / 1.1) ** 1.6) : lerp(openY, goal, (drop - 1.1) / (down - 1.1));
+          const x = land - 14 * s * (1 - clamp(drop / 2)) - sway * 60 * s;
+          if (free) person(ctx, x, y, s, diver, { rot: 1.4 * clamp(drop / 0.4), back: [2.2, 2.9], front: [2.5, 3], legBack: [-0.5, -1.5], legFront: [-0.3, -1.3] });
+          else {
+            const open = ease(clamp((drop - 1.1) / 0.7));
+            wing(ctx, x, y - 34 * s, s * open, w < 700 ? 27 : 38, 34, sway, [C.ink, C.stone], 20);
+            person(ctx, x, y, s, diver, { rot: lerp(1.4, 0, open) + sway, back: [2.8, 2.9], front: [3.3, 3.2], legBack: [0.2, -0.3], legFront: [0.45, 0.1] });
+          }
+        } else {
+          // The canopy folds down behind before the walk starts
+          const rest = drop - down, fold = 1 - ease(clamp(rest / 0.9)), x = land - Math.max(0, rest - 1.1) * 30 * s, y = ground(x) - 19 * s;
+          if (fold > 0) { ctx.globalAlpha = fold; wing(ctx, x + (1 - fold) * 26 * s, y - 34 * s * fold, s * lerp(0.5, 1, fold), w < 700 ? 27 : 38, 34 * fold, (1 - fold) * 0.5, [C.ink, C.stone], 20 * fold); ctx.globalAlpha = 1; }
+          if (x > -30 * s) person(ctx, x, y, s, diver, rest > 1.1 ? walkPose(rest * 4.8, true) : { flip: true, back: [0.2, 0.4], front: [lerp(0.3, 2.6, fold), lerp(0.4, 2.8, fold)], legBack: [-0.12, 0], legFront: [0.14, 0] });
+        }
+      }
+
       // Climber on the left face: up slowly, down on the rope
       const c = t % 20, up = c < 14 ? c / 14 : 1 - ease((c - 14) / 6);
       const cy = lerp(bridge - 44 * s, topL + 38 * s, up), grip = c < 14 ? Math.sin(t * 2.6) : 0;
@@ -205,7 +246,7 @@ export default function AdventureScene() {
     const resize = () => {
       const box = host.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
       const text = host.querySelector('[data-text]')!.getBoundingClientRect();
-      const introBottom = text.bottom - box.top;
+      const introTop = text.top - box.top, introBottom = text.bottom - box.top;
       w = box.width; h = box.height;
       canvas.width = w * dpr; canvas.height = h * dpr; canvas.style.height = `${h}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -217,6 +258,8 @@ export default function AdventureScene() {
       tight = bridge - introBottom < 145 * s;
 tower = w / 2 + Math.min(40 * s, (w - sideL - sideR) * 0.14);
       towerH = small ? 88 * s : clamp(bridge - introBottom - 24 * s, 96 * s, 132 * s);
+      // Above the headline where there is room, just under it on phones
+      planeY = small ? introBottom + 30 * s : Math.min(38 * s, introTop * 0.55);
       const wall = Math.max(150 * s, h * 0.27);
       topL = small ? Math.max(introBottom + 58 * s, bridge - wall) : bridge - wall;
       topR = small ? topL - 8 * s : topL - 34 * s;
