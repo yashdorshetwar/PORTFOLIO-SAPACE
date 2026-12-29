@@ -51,7 +51,7 @@ export const projects = {
   },
   counter: {
     name: 'CCTV People Counter',
-    detail: 'The boxes on the people at the top of this page come from this idea. The real one counts people in security footage, with a tracker I wrote.',
+    detail: 'The boxes on the bridge at the top of this page come from this idea. The real one counts people in security footage, with a tracker I wrote.',
     tools: 'Python, YOLOv8, OpenCV',
     code: 'https://github.com/yashdorshetwar/face',
   },

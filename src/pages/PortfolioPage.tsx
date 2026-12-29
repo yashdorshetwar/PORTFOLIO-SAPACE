@@ -1,4 +1,4 @@
-import Crowd from '../components/Crowd';
+import AdventureScene from '../components/AdventureScene';
 import Window from '../components/Window';
 import { about, identity, intro, planNotice, projects, years } from '../data/portfolioData';
 import { useDrift } from '../hooks/useDrift';
@@ -30,12 +30,12 @@ function PortfolioPage() {
 
       <main id="main">
         <section className="plaza" id="top">
-          <Crowd />
-          <div className="intro" data-quiet>
+          <AdventureScene />
+          <div className="intro" data-text>
+            <h1><span>Yash</span> <span>Dorshetwar</span></h1>
             <p className="lead">{intro.lead}</p>
             <p>{intro.detail}</p>
           </div>
-          <h1><span>Yash</span> <span>Dorshetwar</span></h1>
         </section>
 
         <section className="stage" id="work">
