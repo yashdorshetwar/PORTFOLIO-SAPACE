@@ -12,7 +12,10 @@ export const hero = {
   intro: 'AI Dev Engineer at Plan Notice, based in Tempe, Arizona. Open to full-time AI and machine learning roles.',
 } as const;
 
-/** The strongest facts, shown right under the hero. All of them are on the resume. */
+/** The only text on the second page. The questions and answers are in AdventureScene. */
+export const solve = { headline: 'Bring me a problem. I will solve it with AI.' } as const;
+
+/** The strongest facts, shown right after it. All of them are on the resume. */
 export const proof = [
   { figure: '8,000+', label: 'videos made in two months by the AI platform I built alone at Plan Notice' },
   { figure: '1st place', label: 'out of 25+ teams at the PI Academy Hackathon, Arizona State University' },
@@ -62,7 +65,7 @@ export const featuredProjects = [
   {
     id: 'afterhours',
     name: 'AfterHours',
-    detail: 'Matches adults into small weekly groups by city and free time, so they can make real friends.',
+    detail: 'Find or start small local groups and meetups, and make real friends after work.',
     tools: 'Next.js, Prisma, PostgreSQL',
     url: 'https://afterrhours.netlify.app/',
     code: 'https://github.com/yashdorshetwar/Afterhours',

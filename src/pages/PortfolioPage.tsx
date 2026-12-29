@@ -1,3 +1,4 @@
+import AdventureScene from '../components/AdventureScene';
 import {
   about,
   currentRole,
@@ -7,6 +8,7 @@ import {
   identity,
   moreProjects,
   proof,
+  solve,
 } from '../data/portfolioData';
 
 const external = { target: '_blank', rel: 'noopener noreferrer' };
@@ -43,6 +45,11 @@ function PortfolioPage() {
             height={1200}
             alt="Yash standing in a gap between two tall rock walls, one hand on the stone"
           />
+        </section>
+
+        <section className="solve" id="solve">
+          <AdventureScene />
+          <h2 data-text>{solve.headline}</h2>
         </section>
 
         <section className="wrap" aria-label="Highlights">

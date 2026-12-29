@@ -56,6 +56,12 @@ a:focus-visible { outline: 2px solid var(--stone); outline-offset: 4px; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem 2rem; margin-top: 2.25rem; }
 .hero-photo { width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
 
+.solve { position: relative; height: calc(100svh - 4.5rem); min-height: 34rem; max-height: 58rem; padding: clamp(2.5rem, 9svh, 6rem) var(--gutter) 0; overflow: hidden; background: linear-gradient(#fff, var(--sky) 70%); }
+.solve h2 { position: relative; width: fit-content; max-width: 13em; margin-inline: auto; text-align: center; font-size: clamp(2.1rem, 4.6vw, 4.1rem); }
+.scene { position: absolute; inset: 0; width: 100%; }
+.pause { position: absolute; z-index: 1; left: var(--edge); bottom: 0.75rem; min-height: 2rem; font-weight: 500; text-decoration: underline; text-underline-offset: 0.25em; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
 h4 { font-family: var(--display); font-weight: 400; font-size: 1.35rem; line-height: 1.25; }
 .proof { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem clamp(1.5rem, 4vw, 4rem); padding-top: clamp(2.75rem, 5vw, 4rem); }
 .proof dt { font-family: var(--display); font-size: clamp(2rem, 3.2vw, 2.75rem); line-height: 1.1; color: var(--stone); }
@@ -115,11 +121,13 @@ h4 { font-family: var(--display); font-weight: 400; font-size: 1.35rem; line-hei
   .steps li + li::before { left: 1.4rem; top: -0.4rem; transform: rotate(135deg); }
   .current, .rows li, .featured, .about { grid-template-columns: 1fr; }
   .visual { height: 20rem; }
+  .solve { padding-top: 6.75rem; }
 }
 @media (max-width: 520px) {
   .site-header { height: auto; flex-wrap: wrap; gap: 0 1rem; padding-block: 0.75rem 0.35rem; }
   .site-header nav { width: 100%; justify-content: space-between; }
   html { scroll-padding-top: 6.5rem; }
+  .solve { height: calc(100svh - 6.4rem); }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
