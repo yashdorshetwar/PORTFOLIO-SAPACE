@@ -25,7 +25,7 @@ export const planNotice = {
     { name: 'Narrate', detail: 'A natural voice reads it', tool: 'ElevenLabs' },
     { name: 'Render', detail: 'The video is built', tool: 'Temporal, FFmpeg' },
   ],
-  note: 'I am the only engineer on it.',
+  note: 'I am the only engineer on it. The machine on the bridge above is a drawing of how it works.',
 } as const;
 
 export const projects = {
@@ -51,7 +51,7 @@ export const projects = {
   },
   counter: {
     name: 'CCTV People Counter',
-    detail: 'The boxes on the bridge at the top of this page come from this idea. The real one counts people in security footage, with a tracker I wrote.',
+    detail: 'Counts people entering and leaving in ordinary security footage, with a tracker I wrote myself.',
     tools: 'Python, YOLOv8, OpenCV',
     code: 'https://github.com/yashdorshetwar/face',
   },

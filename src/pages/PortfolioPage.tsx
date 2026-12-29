@@ -32,7 +32,7 @@ function PortfolioPage() {
         <section className="plaza" id="top">
           <AdventureScene />
           <div className="intro" data-text>
-            <h1><span>Yash</span> <span>Dorshetwar</span></h1>
+            <h1><span className="name">{identity.name}</span> <span className="role">AI Engineer</span></h1>
             <p className="lead">{intro.lead}</p>
             <p>{intro.detail}</p>
           </div>

@@ -33,7 +33,9 @@ section { padding-inline: var(--gutter); }
 .plaza { position: relative; min-height: max(100svh, 38rem); padding-top: clamp(4.25rem, 11svh, 7.5rem); overflow: hidden; background: linear-gradient(#fff, var(--sky) 70%); }
 .scene { position: absolute; inset: 0; width: 100%; }
 .intro { position: relative; width: fit-content; margin-inline: auto; text-align: center; pointer-events: none; }
-.plaza h1 { font-size: min(8.4vw, 17svh); font-weight: 850; line-height: 0.86; letter-spacing: -0.05em; text-transform: uppercase; }
+.plaza h1 { line-height: 0.95; }
+.name { font-size: clamp(1.6rem, min(3.4vw, 6.5svh), 3.6rem); font-weight: 700; letter-spacing: -0.03em; color: var(--stone); }
+.role { margin-top: 0.06em; font-size: min(9.6vw, 19svh); font-weight: 850; letter-spacing: -0.05em; text-transform: uppercase; }
 .plaza h1 span { display: block; }
 .intro > p { max-width: 32rem; text-wrap: balance; margin-inline: auto; }
 .lead { margin-block: clamp(1rem, 2.6svh, 1.6rem) 0.5rem; font-size: clamp(1.2rem, 1.8vw, 1.6rem); font-weight: 700; line-height: 1.18; letter-spacing: -0.015em; text-wrap: balance; }
@@ -119,7 +121,7 @@ section { padding-inline: var(--gutter); }
   .photos { height: 110vw; max-height: 44rem; }
 }
 @media (max-width: 600px) {
-  .plaza h1 { font-size: 10.2vw; }
+  .role { font-size: 11vw; }
   .plaza { padding-top: 7.5rem; }
   .counter { font-size: 0.9375rem; gap: 0.8rem; justify-content: center; }
   .facts { grid-template-columns: 1fr; }
