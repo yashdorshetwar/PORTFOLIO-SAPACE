@@ -1,5 +1,6 @@
 /** Small drawing kit for the opening scene. Angles are in radians: 0 points down, positive swings forward. */
 export const COLORS = {
+  peach: '#f0b79f',
   ink: '#16263a', stone: '#a3432a', stoneDark: '#833320', rock: '#bf6547', rockLight: '#d58c6e',
   sky: '#dfeaf5', far: '#c5d7e8', water: '#7fa8cd', deep: '#5f8cb6', white: '#ffffff', sand: '#e6cdb8',
 };
