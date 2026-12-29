@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { COLORS as C, line, person, walkPose, wing, type Look } from './figures';
 
 /**
- * People line up on a suspension bridge to bring Yash a question. He thinks, then gives them the answer.
- * Around them: paragliding, climbing, diving, and a skydiver who jumps from a plane, lands and walks off.
+ * People line up on a suspension bridge to bring Yash a question. He thinks, then gives them the answer,
+ * and they leave happy. Around them: climbing, bungee jumping, kayaking, diving, and a skydiver who jumps from a plane, lands and walks off.
  * Every position is a function of time, so pausing is exact.
  */
 const looks: Look[] = [
@@ -21,6 +21,8 @@ const questions = [
   ['Who can supply this?', 'I can match you.'],
 ];
 const TURN = 7.5; // seconds each person gets
+const BUNGEE = 20.5; // seconds for one jump and the climb back
+const CHEER = 4.9; // when a happy visitor stops cheering and walks on
 const JUMP = 18; // seconds from one plane to the next
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 const clamp = (v: number, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v));
@@ -91,11 +93,6 @@ export default function AdventureScene() {
         for (const x of [-4, 16]) { ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(...at(x, 12), 3 * s, 0, Math.PI * 2); ctx.fill(); }
       }
 
-      // Paraglider, top right
-      const small = w < 700, gx = w * (small ? 0.8 : 0.915) + Math.sin(t * 0.22) * w * (small ? 0.05 : 0.02), gy = h * (small ? 0.068 : w < 900 ? 0.13 : 0.17) + Math.sin(t * 0.44) * h * 0.012, tilt = Math.cos(t * 0.22) * 0.16;
-      wing(ctx, gx, gy, s * (w < 700 ? 0.72 : 1.15), 52, 46, tilt, [C.stone, C.deep], 18);
-      person(ctx, gx - Math.sin(tilt) * 24 * s, gy + (w < 700 ? 25 : 34) * s, s * (w < 700 ? 0.7 : 0.9), { ...looks[3], helmet: C.white }, { flip: Math.cos(t * 0.22) < 0, lean: -0.35, back: [2.7, 2.9], front: [2.9, 3], legBack: [1.35, 0.7], legFront: [1.5, 0.9] });
-
       // Masonry pier under the middle of the bridge, down into the water
       const deck = bridge + 9 * s, foot = water + 14 * s;
       const pier = (y: number) => lerp(21, 27, clamp((y - deck) / (foot - deck))) * s;
@@ -125,7 +122,8 @@ export default function AdventureScene() {
       for (let n = turn - 1; n <= turn + 3; n += 1) {
         const at = t - n * TURN, look = looks[1 + (n % 3)];
         let x = front, moving = false;
-        if (at > 3.2) { x = front + (at - 3.2) * speed; moving = true; }
+        const happy = at > 3.4, cheer = happy && at < CHEER;
+        if (at > CHEER) { x = front + (at - CHEER) * speed; moving = true; }
         else if (at < -2 * TURN) { x = lerp(sideL - 40 * s, front - 2 * gap, clamp((at + 3 * TURN) / TURN)); moving = true; }
         else if (at < 0) {
           const wait = -at % TURN, slot = Math.floor(-at / TURN);
@@ -133,7 +131,19 @@ export default function AdventureScene() {
         }
         if (x > w - sideR + 30 * s) continue;
         const asking = at >= -0.2 && at < 2.6;
-        person(ctx, x, sag(x) - 19 * s, s, look, moving ? walkPose((x / s) * 0.16, false)
+        const hop = cheer ? Math.abs(Math.sin((at - 3.4) * 6.28)) * 9 * s : happy ? Math.abs(Math.sin((x / s) * 0.16)) * 2.5 * s : 0;
+        const y = sag(x) - 19 * s - hop, joy = Math.sin(t * 9) * 0.2;
+        if (happy) {
+          // A smile over the head, all the way out
+          const fx = x, fy = y - 46 * s, size = 7.5 * s * ease(clamp((at - 3.4) / 0.35));
+          ctx.fillStyle = '#f6c667'; ctx.beginPath(); ctx.arc(fx, fy, size, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = C.ink;
+          for (const side of [-1, 1]) { ctx.beginPath(); ctx.arc(fx + side * size * 0.36, fy - size * 0.22, size * 0.14, 0, Math.PI * 2); ctx.fill(); }
+          ctx.strokeStyle = C.ink; ctx.lineWidth = Math.max(1, size * 0.16); ctx.beginPath(); ctx.arc(fx, fy + size * 0.05, size * 0.52, 0.25, Math.PI - 0.25); ctx.stroke();
+        }
+        person(ctx, x, y, s, look, cheer ? { back: [-2.5 - joy, -2.8 - joy], front: [2.5 + joy, 2.8 + joy], legBack: [-0.25, -0.35], legFront: [0.25, 0] }
+          : happy ? { ...walkPose((x / s) * 0.16, false), front: [2.4 + joy, 2.8 + joy] }
+          : moving ? walkPose((x / s) * 0.16, false)
           : { back: [-0.1, 0.1], front: asking ? [1.2 + Math.sin(t * 5) * 0.15, 2.1] : [0.15, 0.3], legBack: [-0.08, 0], legFront: [0.1, 0] });
       }
       // Deck: planks on a steel beam
@@ -163,7 +173,36 @@ export default function AdventureScene() {
       const big = (tight ? 1.1 : 1.3) * s, thinking = u > 1.5 && u < 3, wave = Math.sin(t * 5) * 0.12;
       person(ctx, yashX, sag(yashX) - 19 * big, big, looks[0], { flip: true, back: [-0.1, 0.1], front: thinking ? [0.75, 2.75] : u >= 3 && u < 7 ? [1.1 + wave, 1.9] : [0.15, 0.3], legBack: [-0.08, 0], legFront: [0.12, 0] });
 
+      // Bungee jumper on the right rock: walk out, jump, bounce, swing to the wall, climb back up, repeat
+      const b = (t - TURN * 4 + 17.5) % BUNGEE, rim = w - sideR, tip = rim - 34 * s, hang = Math.max(70 * s, bridge - 116 * s - topR), stand = topR - 19 * s;
+      const jumper: Look = { ...looks[1], shirt: C.ink, legs: C.deep, helmet: C.white };
+      const bounce = (k: number) => topR + 18 * s + hang * (k < 0.9 ? (k / 0.9) ** 2 : 0.62 + 0.38 * Math.cos((k - 0.9) * 2.4) * Math.exp(-(k - 0.9) * 0.32));
+      const wall = (y: number) => w - sideR * lerp(1.045, 1, clamp((bridge - y) / (bridge - topR))) - 5 * s;
+      const cord = (x: number, y: number, slack: number) => {
+        ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5 * Math.min(s, 1.2); ctx.beginPath(); ctx.moveTo(tip + 4 * s, topR + 3 * s);
+        ctx.quadraticCurveTo((tip + x) / 2 - slack * s, Math.max(topR, y) * 0.5 + topR * 0.5 + slack * s, x, y); ctx.stroke();
+      };
       strata(-1, sideR, topR);
+      const low = bounce(7.6), high = topR + 24 * s;
+      if (b < 2.2) {
+        const x = lerp(rim + 10 * s, tip + 4 * s, clamp(b / 1.5));
+        person(ctx, x, stand, s, jumper, b < 1.5 ? walkPose(b * 5, true) : { flip: true, lean: 0.15, back: [1.7, 1.8], front: [1.7, 1.8], legBack: [-0.05, 0], legFront: [0.1, 0] });
+      } else if (b < 9.8) {
+        const k = b - 2.2, turn = ease(clamp(k / 0.7)), out = Math.sin(clamp(k / 1.4) * Math.PI) * -16 * s + Math.sin(k * 1.4) * 4 * s;
+        const x = tip + out, y = k < 0.5 ? lerp(stand, bounce(k), k / 0.5) : bounce(k), flap = Math.sin(t * 5) * 0.2;
+        cord(x, y - 18 * s * turn, 26 * (1 - clamp(k / 0.9)));
+        person(ctx, x, y, s, jumper, { rot: -Math.PI * turn, back: [2 + flap, 2.3], front: [-2 - flap, -2.3], legBack: [0.06, 0], legFront: [-0.06, 0] });
+      } else if (b < 19) {
+        const swing = ease(clamp((b - 9.8) / 1.4)), up = clamp((b - 11.2) / 7.8), y = lerp(low, high, up), x = lerp(tip, wall(y), swing), grip = b > 11.2 ? Math.sin(t * 3.4) : 0;
+        cord(x - 2 * s, lerp(y - 18 * s, y + 2 * s, swing), 8 * swing * up);
+        person(ctx, x, y, s, jumper, { rot: -Math.PI * (1 - swing), lean: -0.12 * swing, back: [2.5 + grip * 0.35, 2.8 + grip * 0.2], front: [2.5 - grip * 0.35, 2.8 - grip * 0.2], legBack: [1.3 * swing + grip * 0.4, -0.3 * swing], legFront: [1.3 * swing - grip * 0.4, -0.3 * swing] });
+      } else {
+        const over = ease(clamp(b - 19));
+        person(ctx, lerp(wall(high), rim + 10 * s, over), lerp(high, stand, clamp(over * 1.5)), s, jumper, { back: [lerp(2.5, 0.2, over), lerp(2.8, 0.3, over)], front: [lerp(2.5, 0.3, over), lerp(2.8, 0.4, over)], legBack: [lerp(1.3, -0.08, over), lerp(-0.3, 0, over)], legFront: [lerp(1.3, 0.1, over), lerp(-0.3, 0, over)] });
+      }
+      ctx.fillStyle = C.stoneDark; ctx.beginPath(); ctx.roundRect(tip - 4 * s, topR, 62 * s, 5.5 * s, 2); ctx.fill();
+      line(ctx, C.stoneDark, 2.5 * s, [tip + 12 * s, topR + 5 * s], [rim + 2 * s, topR + 24 * s]);
+
       strata(1, sideL, topL);
 
       // Skydiver: free fall, canopy, touchdown on the rock, then a walk off the screen
@@ -196,6 +235,14 @@ export default function AdventureScene() {
       const cx = sideL * lerp(1.045, 1.0, clamp((bridge - cy) / (bridge - topL))) + 5 * s;
       line(ctx, C.ink, 1.2, [sideL * 0.96, topL + 2 * s], [cx - 2 * s, cy], [cx + 4 * s, bridge - 4 * s]);
       person(ctx, cx, cy, s, { ...looks[2], shirt: C.deep, helmet: C.stone }, { flip: true, lean: -0.12, back: [2.5 + grip * 0.35, 2.8 + grip * 0.2], front: [2.5 - grip * 0.35, 2.8 - grip * 0.2], legBack: [1.3 + grip * 0.4, -0.3], legFront: [1.3 - grip * 0.4, -0.3] });
+
+      // Kayaker, paddling back and forth under the bridge and partly behind the waves
+      const lap = t * 0.09, kx = lerp(sideL * 1.35, w - sideR * 1.45, 0.5 - 0.5 * Math.cos(lap)), ky = water + 2 * s + Math.sin(t * 1.4) * 1.6 * s, kd = Math.sin(lap) >= 0 ? 1 : -1;
+      const paddle = Math.sin(t * 2.6), hx = kx + kd * 10 * s, hy = ky - 12 * s;
+      person(ctx, kx, ky - 3 * s, s * 0.88, { ...looks[2], shirt: C.stone, helmet: C.ink }, { flip: kd < 0, lean: 0.08, back: [1.1 + paddle * 0.4, 1.7], front: [1.3 - paddle * 0.4, 1.7], legBack: [1.5, 1.5], legFront: [1.5, 1.5] });
+      line(ctx, C.ink, 1.8 * s, [hx - 20 * s, hy + paddle * 10 * s], [hx + 20 * s, hy - paddle * 10 * s]);
+      for (const side of [-1, 1]) line(ctx, C.stone, 4.5 * s, [hx + side * 16 * s, hy - side * paddle * 8 * s], [hx + side * 21 * s, hy - side * paddle * 10.5 * s]);
+      ctx.fillStyle = '#f6c667'; ctx.beginPath(); ctx.moveTo(kx - 36 * s, ky - 7 * s); ctx.quadraticCurveTo(kx, ky + 2 * s, kx + 36 * s, ky - 7 * s); ctx.quadraticCurveTo(kx, ky + 15 * s, kx - 36 * s, ky - 7 * s); ctx.fill();
 
       // Water
       ctx.fillStyle = C.water; ctx.beginPath(); ctx.moveTo(0, h);
