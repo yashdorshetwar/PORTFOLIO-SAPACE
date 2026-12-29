@@ -6,6 +6,7 @@ import {
   hero,
   identity,
   moreProjects,
+  proof,
 } from '../data/portfolioData';
 
 const external = { target: '_blank', rel: 'noopener noreferrer' };
@@ -38,10 +39,21 @@ function PortfolioPage() {
           <img
             className="hero-photo"
             src="/images/hero.webp"
-            width={1024}
-            height={768}
-            alt="Yash standing on red rock in front of a sandstone butte under a blue sky"
+            width={1600}
+            height={1200}
+            alt="Yash standing in a gap between two tall rock walls, one hand on the stone"
           />
+        </section>
+
+        <section className="wrap" aria-label="Highlights">
+          <dl className="proof">
+            {proof.map((item) => (
+              <div key={item.figure}>
+                <dt>{item.figure}</dt>
+                <dd>{item.label}</dd>
+              </div>
+            ))}
+          </dl>
         </section>
 
         <section className="wrap section" id="work">
@@ -54,6 +66,16 @@ function PortfolioPage() {
               <p>{currentRole.detail}</p>
             </div>
           </article>
+          <ol className="steps" aria-label="How the platform makes a video">
+            {currentRole.steps.map((step) => (
+              <li key={step.name}>
+                <h4>{step.name}</h4>
+                <p>{step.detail}</p>
+                <p className="meta">{step.tool}</p>
+              </li>
+            ))}
+          </ol>
+          <p className="result">{currentRole.result}</p>
           <ul className="rows">
             {earlierRoles.map((job) => (
               <li key={job.company}>
@@ -85,6 +107,7 @@ function PortfolioPage() {
                   </div>
                   <h3>{project.name}</h3>
                   <p>{project.detail}</p>
+                  <p className="meta">{project.tools}</p>
                   <p className="links">
                     <a className="link" href={project.url} {...external}>Visit {project.name}</a>
                     <a className="link" href={project.code} aria-label={`${project.name} code on GitHub`} {...external}>Code</a>
@@ -95,7 +118,10 @@ function PortfolioPage() {
             <ul className="rows">
               {moreProjects.map((project) => (
                 <li key={project.name}>
-                  <h3>{project.name}</h3>
+                  <div>
+                    <h3>{project.name}</h3>
+                    <p className="meta">{project.tools}</p>
+                  </div>
                   <div>
                     <p>{project.detail}</p>
                     {project.code && (
@@ -119,10 +145,12 @@ function PortfolioPage() {
                   <dd key={item.degree}>{item.degree}<span>{item.school}</span></dd>
                 ))}
               </div>
-              <div>
-                <dt>Tools I use</dt>
-                <dd>{about.tools}</dd>
-              </div>
+              {about.skills.map((skill) => (
+                <div key={skill.group}>
+                  <dt>{skill.group}</dt>
+                  <dd>{skill.items}</dd>
+                </div>
+              ))}
             </dl>
           </div>
           <div className="photos">
