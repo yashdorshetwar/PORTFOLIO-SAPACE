@@ -656,7 +656,7 @@ const PortfolioScrollPage: React.FC = () => {
               <TypewriterEffect
                 as="h1"
                 text="Odyssey"
-                className="text-8xl md:text-9xl font-bold text-white tracking-tighter overflow-visible font-display flex flex-wrap items-baseline justify-center gap-x-2 w-full"
+                className="text-6xl sm:text-8xl md:text-9xl font-bold text-white tracking-tighter overflow-visible font-display flex flex-wrap items-baseline justify-center gap-x-2 w-full"
                 innerClassName="inline-flex flex-wrap justify-center gap-x-2 items-baseline"
                 wordDelay={0.2}
                 startDelayMs={200}

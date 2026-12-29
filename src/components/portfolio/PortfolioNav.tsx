@@ -17,6 +17,10 @@ const navItems: { id: SectionId; label: string; href?: string }[] = [
   { id: 'contact', label: 'Contact' },
 ];
 
+/** The desktop bar shows the main sections; the mobile menu lists all of them. */
+const desktopNavIds: SectionId[] = ['about', 'experience', 'skills', 'projects', 'product', 'leadership', 'contact'];
+const desktopNavItems = navItems.filter(({ id }) => desktopNavIds.includes(id));
+
 const PortfolioNav: React.FC = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [sfxEnabled, setSfxEnabled] = useState(true);
@@ -58,14 +62,14 @@ const PortfolioNav: React.FC = () => {
           <button
             type="button"
             onClick={() => isScrollPage ? scrollToSection('home') : window.location.assign('/')}
-            className="font-display font-semibold text-silver-light hover:text-white transition-colors text-left"
+            className="font-display font-semibold text-silver-light hover:text-white transition-colors text-left whitespace-nowrap"
           >
             {identity.name}
           </button>
 
           {/* Desktop */}
-          <div className="hidden md:flex items-center gap-0.5">
-            {navItems.map(({ id, label, href }, idx) => {
+          <div className="hidden lg:flex items-center gap-0.5">
+            {desktopNavItems.map(({ id, label, href }) => {
               const isActive = !href && activeId === id;
               if (href) {
                 return (
@@ -103,7 +107,7 @@ const PortfolioNav: React.FC = () => {
           </div>
 
           {/* Mobile toggle */}
-          <div className="md:hidden flex items-center gap-1">
+          <div className="lg:hidden flex items-center gap-1">
             <button
               type="button"
               onClick={toggleSfx}
@@ -125,7 +129,7 @@ const PortfolioNav: React.FC = () => {
 
         {/* Mobile menu */}
         {mobileOpen && (
-          <div className="md:hidden py-4 border-t border-gloss-mid/50">
+          <div className="lg:hidden py-4 max-h-[calc(100vh-4rem)] overflow-y-auto border-t border-gloss-mid/50">
             <div className="flex flex-col gap-0.5">
               <button
                 type="button"

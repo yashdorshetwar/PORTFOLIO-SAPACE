@@ -1,7 +1,7 @@
 export const identity = {
   name: 'Yash Dorshetwar',
   location: 'Tempe, Arizona',
-  email: 'ydorshet@asu.edu',
+  email: 'yashdorshetwar83@gmail.com',
   linkedin: 'https://linkedin.com/in/yash-dorshetwar-55a983191',
   github: 'https://github.com/yashdorshetwar',
   website: 'https://yashdorshetwar.netlify.app',
@@ -35,7 +35,7 @@ export const home = {
 export const about = {
   paragraphs: [
     'I\'m an AI Engineer focused on taking machine learning systems from prototype to production. Today I\'m the sole engineer building a self hosted GenAI platform at Plan Notice that turns dense 401(k) compliance notices into narrated explainer videos, owning the full stack from PDF ingestion to automated rendering.',
-    'Before that I worked across the data science stack: customer analytics pipelines, segmentation models, and production NLP chatbots during internships at Konverge.AI and Technobase. I\'m completing an M.S. in Robotics & Autonomous Systems (AI) at Arizona State University.',
+    'Before that I worked across the data science stack: customer analytics pipelines, segmentation models, and production NLP chatbots during internships at Konverge.AI and Technobase. I completed my M.S. in Robotics & Autonomous Systems (AI) at Arizona State University in May 2026.',
     'I care about systems that are robust, measurable, and actually used. I\'ve also led large student organizations and run events at scale, which shapes how I think about ownership and impact beyond code.',
   ],
 } as const;
@@ -56,11 +56,12 @@ export const experience: Experience[] = [
     company: 'Plan Notice',
     period: 'May 2026 to Present',
     bullets: [
-      'Sole engineer building a self hosted AI platform that turns dense 401(k) compliance notices into narrated explainer videos, cutting cost per generated video ~75% (from ~$10 to ~$2.50).',
-      'Automated scriptwriting and narration with an LLM workflow (document parsing, plain language script generation, text to speech) and configurable avatars, removing manual recording for the team.',
-      'Shipped the full stack from PDF ingestion to automated rendering, taking the product from prototype to production.',
+      'Replaced manual video recording by building and deploying, as the sole engineer, a self hosted AI platform that turned dense 401(k) compliance notices into 8,000+ narrated explainer videos in 2 months, at ~3 minutes and ~$2.50 per video (down from ~$10).',
+      'Engineered a multi-agent LangGraph pipeline for fact extraction, scriptwriting, and ElevenLabs narration with source traceability, validated with the team on 60+ real notices at ~94% fully accurate.',
+      'Hardened durable Temporal workflows by diagnosing and fixing a duplicate orchestrator race condition, making long running renders safe to retry.',
+      'Shipped two outputs from one pipeline: MP4 videos with configurable avatars, and an audio synced Next.js presentation player with subtitles.',
     ],
-    tech: ['FastAPI', 'Temporal', 'Python', 'FFmpeg', 'PostgreSQL', 'Redis', 'Next.js', 'LLMs', 'TTS'],
+    tech: ['LangGraph', 'FastAPI', 'Temporal', 'Python', 'FFmpeg', 'PostgreSQL', 'Redis', 'MinIO', 'Next.js', 'ElevenLabs'],
   },
   {
     id: 'konverge',
@@ -88,10 +89,11 @@ export const experience: Experience[] = [
 ];
 
 export const skills: { group: string; items: string[] }[] = [
-  { group: 'Languages', items: ['Python', 'SQL', 'R', 'JavaScript'] },
-  { group: 'Generative AI & LLMs', items: ['LLMs', 'RAG', 'Prompt Engineering', 'Multi-Agent Workflows', 'LangChain', 'LangGraph', 'Anthropic Claude API', 'Document Parsing', 'Text to Speech'] },
+  { group: 'Languages', items: ['Python', 'SQL', 'TypeScript', 'JavaScript', 'R'] },
+  { group: 'Generative AI & LLMs', items: ['LLMs', 'RAG', 'Embeddings', 'Vector Databases', 'Semantic Search', 'Prompt Engineering', 'Multi-Agent Workflows', 'LangChain', 'LangGraph', 'Anthropic Claude API', 'Document Parsing', 'Text to Speech'] },
   { group: 'Machine Learning & AI', items: ['scikit-learn', 'TensorFlow', 'PyTorch', 'Keras', 'XGBoost', 'Random Forest', 'CNN', 'RNN', 'LSTM', 'Transfer Learning'] },
-  { group: 'Data Science', items: ['Pandas', 'NumPy', 'OpenCV', 'Data Wrangling', 'Feature Engineering', 'A/B Testing', 'Statistical Analysis'] },
+  { group: 'Data Science', items: ['Pandas', 'NumPy', 'OpenCV', 'YOLOv8', 'Data Wrangling', 'Feature Engineering', 'A/B Testing', 'Statistical Analysis'] },
+  { group: 'Frontend & Media', items: ['Next.js', 'React', 'FFmpeg'] },
   { group: 'MLOps & Tools', items: ['FastAPI', 'Docker', 'Git', 'Flask', 'Temporal', 'SQLAlchemy', 'Pydantic', 'Alembic', 'AWS (S3) / MinIO', 'Redis', 'ETL Pipelines', 'CI/CD', 'pytest'] },
   { group: 'Visualization & Databases', items: ['Tableau', 'Matplotlib', 'Seaborn', 'Power BI', 'MySQL', 'PostgreSQL'] },
 ];
@@ -108,6 +110,26 @@ export interface CaseStudy {
 }
 
 export const projectsCaseStudies: CaseStudy[] = [
+  {
+    id: 'gradops',
+    title: 'GradOps: AI Job Board for New Grads',
+    problem: 'Recent graduates need roles open to 0 to 2 years of experience, not listings meant for senior hires.',
+    approach: 'Built an ingestion pipeline (Adzuna and Greenhouse) and an LLM classifier that scores each job 0 to 100 for recent grad fit, with reasons, using schema validated structured output and cached scores.',
+    tech: ['Next.js', 'TypeScript', 'PostgreSQL', 'Prisma', 'OpenAI API', 'Zod'],
+    impact: 'Low fit listings are hidden, so graduates only see roles that suit them.',
+    link: 'https://github.com/yashdorshetwar/gradops',
+    linkLabel: 'View code',
+  },
+  {
+    id: 'cctv-people-counter',
+    title: 'Real-Time CCTV People Counter',
+    problem: 'Counting people entering and leaving a space from ordinary CCTV footage.',
+    approach: 'Combined YOLOv8 person detection with a custom IoU and centroid multi-object tracker, and hysteresis based entry and exit counting.',
+    tech: ['Python', 'YOLOv8', 'OpenCV'],
+    impact: 'Logs analytics for every frame. Tested on VIRAT surveillance video.',
+    link: 'https://github.com/yashdorshetwar/face',
+    linkLabel: 'View code',
+  },
   {
     id: 'goods-connect',
     title: 'Goods Connect: Smart B2B Platform',
