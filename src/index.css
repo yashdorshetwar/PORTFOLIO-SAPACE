@@ -95,8 +95,9 @@ h4 { font-family: var(--display); font-weight: 400; font-size: 1.35rem; line-hei
 .about dd { margin-top: 0.35rem; }
 .about dd span { display: block; color: var(--ink-soft); }
 .photos { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-.photos img { width: 100%; height: clamp(18rem, 36vw, 30rem); object-fit: cover; object-position: 50% 80%; border-radius: 2px; }
-.photos img + img { margin-top: 3.5rem; object-position: 50% 40%; }
+.photos img { width: 100%; height: clamp(12rem, 22vw, 19rem); object-fit: cover; object-position: 50% 82%; border-radius: 2px; }
+.photos .photo-wide { grid-column: 1 / -1; height: auto; aspect-ratio: 4 / 3; }
+.photos img:last-child { object-position: 50% 40%; }
 
 .contact { background: var(--ink); color: #fff; padding-block: clamp(4.5rem, 9vw, 7.5rem); }
 .contact .email { display: inline-block; margin-top: 1.5rem; font-size: clamp(1.25rem, 3.4vw, 2.4rem); color: #f0b79f; overflow-wrap: anywhere; }

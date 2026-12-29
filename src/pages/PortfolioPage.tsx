@@ -154,6 +154,7 @@ function PortfolioPage() {
             </dl>
           </div>
           <div className="photos">
+            <img className="photo-wide" src="/images/red-rock.webp" alt="Yash standing on red rock in front of a sandstone butte under a blue sky" loading="lazy" />
             <img src="/images/summit.webp" alt="Yash sitting on a summit rock above a desert valley" loading="lazy" />
             <img src="/images/canyon.webp" alt="Sandstone spire against a deep blue sky" loading="lazy" />
           </div>
