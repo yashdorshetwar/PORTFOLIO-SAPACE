@@ -13,7 +13,7 @@ export const hero = {
 } as const;
 
 /** The only text on the second page. The questions and answers are in AdventureScene. */
-export const solve = { headline: 'Bring me a problem. I will solve it with AI.' } as const;
+export const solve = { headline: 'Bring me a problem. I will solve it.' } as const;
 
 /** The strongest facts, shown right after it. All of them are on the resume. */
 export const proof = [

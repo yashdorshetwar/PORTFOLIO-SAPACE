@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { COLORS as C, line, person, walkPose, wing, type Look } from './figures';
 
 /**
- * People line up on a rope bridge to bring Yash a question. He turns to the AI beside him, it lights
- * up, and he gives them the answer. Around them are three quiet adventures: paragliding, climbing and diving.
+ * People line up on a suspension bridge to bring Yash a question. He thinks, then gives them the answer.
+ * Around them are three quiet adventures: paragliding, climbing and diving.
  * Every position is a function of time, so pausing is exact.
  */
 const looks: Look[] = [
@@ -35,10 +35,11 @@ export default function AdventureScene() {
     const canvas = canvasRef.current, host = canvas?.parentElement, ctx = canvas?.getContext('2d');
     if (!canvas || !host || !ctx) return;
     let w = 0, h = 0, s = 1, t = TURN * 4 + 0.3, last = 0, frame = 0, visible = true;
-    let sideL = 0, sideR = 0, topL = 0, topR = 0, bridge = 0, water = 0, machineH = 0, tight = false;
+    let sideL = 0, sideR = 0, topL = 0, topR = 0, bridge = 0, water = 0, tower = 0, towerH = 0, tight = false;
     const sag = (x: number) => {
-      const k = clamp((x - sideL) / (w - sideR - sideL));
-      return bridge + Math.sin(k * Math.PI) * 9 * s;
+      // The deck rests on the pier, so each side hangs a little on its own
+      const [a, b] = x < tower ? [sideL, tower] : [tower, w - sideR];
+      return bridge + Math.sin(clamp((x - a) / (b - a)) * Math.PI) * 5 * s;
     };
 
     const strata = (side: 1 | -1, width: number, top: number) => {
@@ -78,16 +79,36 @@ export default function AdventureScene() {
       wing(ctx, gx, gy, s * (w < 700 ? 0.72 : 1.15), 52, 46, tilt, [C.stone, C.deep], 18);
       person(ctx, gx - Math.sin(tilt) * 24 * s, gy + (w < 700 ? 25 : 34) * s, s * (w < 700 ? 0.7 : 0.9), { ...looks[3], helmet: C.white }, { flip: Math.cos(t * 0.22) < 0, lean: -0.35, back: [2.7, 2.9], front: [2.9, 3], legBack: [1.35, 0.7], legFront: [1.5, 0.9] });
 
-      // Rope bridge and the people crossing it
-      const ropes = (dy: number): [number, number][] => Array.from({ length: 41 }, (_, i) => { const x = lerp(sideL - 6, w - sideR + 6, i / 40); return [x, sag(x) + dy]; });
-      line(ctx, C.ink, 1.2, ...ropes(-20 * s));
-      ropes(0).filter((_, i) => i % 2 === 0).forEach(([x, y]) => line(ctx, C.ink, 0.8, [x, y - 20 * s], [x, y]));
-      const span = w - sideR - sideL, mw = Math.min(200 * s, span * 0.42), mx = w / 2 - mw / 2 + Math.min(50 * s, span * 0.23), deck = sag(w / 2), my = deck - machineH;
-      const yashX = mx - 28 * s, front = yashX - 46 * s, gap = 44 * s, turn = Math.floor(t / TURN), u = t - turn * TURN;
+      // Masonry pier under the middle of the bridge, down into the water
+      const deck = bridge + 9 * s, foot = water + 14 * s;
+      const pier = (y: number) => lerp(21, 27, clamp((y - deck) / (foot - deck))) * s;
+      ctx.fillStyle = '#a9b8c6'; ctx.beginPath(); ctx.moveTo(tower - pier(deck), deck); ctx.lineTo(tower + pier(deck), deck); ctx.lineTo(tower + pier(foot), foot); ctx.lineTo(tower - pier(foot), foot); ctx.fill();
+      ctx.fillStyle = '#8c9fb1'; ctx.beginPath(); ctx.moveTo(tower + pier(deck) * 0.35, deck); ctx.lineTo(tower + pier(deck), deck); ctx.lineTo(tower + pier(foot), foot); ctx.lineTo(tower + pier(foot) * 0.35, foot); ctx.fill();
+      const course = 9 * s;
+      for (let i = 0, y = deck + 8 * s; y < foot; i += 1, y += course) {
+        line(ctx, '#718599', 1, [tower - pier(y), y], [tower + pier(y), y]);
+        for (const at of i % 2 ? [-0.5, 0.35] : [-0.1, 0.7]) line(ctx, '#718599', 1, [tower + pier(y) * at, y], [tower + pier(y) * at, Math.min(y + course, foot)]);
+      }
+      ctx.fillStyle = '#c3ced9'; ctx.fillRect(tower - 25 * s, deck, 50 * s, 5 * s);
+
+      // Main cables from the top of the tower to the rock, with hangers down to the deck
+      const top = bridge - towerH, half = 12 * s, ends = [sideL - 8 * s, w - sideR + 8 * s];
+      for (const end of ends) {
+        const cable = (k: number): [number, number] => [lerp(tower, end, k), lerp(top, bridge - 30 * s, k) + Math.sin(k * Math.PI) * towerH * 0.2];
+        const parts = Math.max(3, Math.round(Math.abs(end - tower) / (26 * s)));
+        for (let i = 1; i < parts; i += 1) { const [x, y] = cable(i / parts); line(ctx, C.ink, 0.8, [x, y], [x, sag(x)]); }
+        line(ctx, C.ink, 2.2 * s, ...Array.from({ length: 25 }, (_, i) => cable(i / 24)));
+      }
+
+      // Handrail and the people crossing
+      const along = (dy: number): [number, number][] => Array.from({ length: 61 }, (_, i) => { const x = lerp(ends[0], ends[1], i / 60); return [x, sag(x) + dy]; });
+      line(ctx, C.ink, 1.1, ...along(-18 * s));
+      const speed = 44 * s;
+      const yashX = tower - 40 * s, front = yashX - 46 * s, gap = 44 * s, turn = Math.floor(t / TURN), u = t - turn * TURN;
       for (let n = turn - 1; n <= turn + 3; n += 1) {
         const at = t - n * TURN, look = looks[1 + (n % 3)];
         let x = front, moving = false;
-        if (at > 3.2) { x = front + (at - 3.2) * 44 * s; moving = true; }
+        if (at > 3.2) { x = front + (at - 3.2) * speed; moving = true; }
         else if (at < -2 * TURN) { x = lerp(sideL - 40 * s, front - 2 * gap, clamp((at + 3 * TURN) / TURN)); moving = true; }
         else if (at < 0) {
           const wait = -at % TURN, slot = Math.floor(-at / TURN);
@@ -98,28 +119,32 @@ export default function AdventureScene() {
         person(ctx, x, sag(x) - 19 * s, s, look, moving ? walkPose((x / s) * 0.16, false)
           : { back: [-0.1, 0.1], front: asking ? [1.2 + Math.sin(t * 5) * 0.15, 2.1] : [0.15, 0.3], legBack: [-0.08, 0], legFront: [0.1, 0] });
       }
-      line(ctx, C.stoneDark, 4 * s, ...ropes(1.5 * s));
+      // Deck: planks on a steel beam
+      line(ctx, C.sand, 3 * s, ...along(1.5 * s));
+      line(ctx, C.stoneDark, 5 * s, ...along(5.5 * s));
+      along(0).forEach(([x, y]) => line(ctx, C.ink, 0.8, [x, y], [x, y + 3 * s]));
 
-      // The network lights up column by column while it works on a question
-      ctx.fillStyle = C.ink; ctx.beginPath(); ctx.roundRect(mx, my, mw, machineH + 5 * s, 8 * s); ctx.fill();
-      const rows = [3, 4, 4, 3], stage = (u - 1.3) * 2.6;
-      const glow = rows.map((_, c) => clamp(1.2 - Math.abs(stage - c - 0.5)));
-      const node = (c: number, r: number): [number, number] => [mx + mw * (0.125 + c * 0.25), lerp(my + 13 * s, deck - 8 * s, rows[c] === 4 ? r / 3 : (r + 0.5) / 3)];
-      for (let c = 0; c < 3; c += 1) for (let r = 0; r < rows[c]; r += 1) for (let q = 0; q < rows[c + 1]; q += 1) {
-        ctx.globalAlpha = 0.22 + 0.6 * Math.max(glow[c], glow[c + 1]) * (0.5 + 0.5 * Math.sin(c * 2 + r * 3 + q * 5));
-        line(ctx, C.peach, 1, node(c, r), node(c + 1, q));
+      // Steel tower: two posts, cross bracing, a cap that carries the cables, and bolted joint plates at the deck
+      const levels = [0, 0.34, 0.67, 1].map((k) => lerp(bridge - 2 * s, top + 4 * s, k));
+      for (let i = 1; i < 3; i += 1) {
+        line(ctx, C.stone, 2 * s, [tower - half, levels[i]], [tower + half, levels[i + 1]]);
+        line(ctx, C.stone, 2 * s, [tower + half, levels[i]], [tower - half, levels[i + 1]]);
       }
-      ctx.globalAlpha = 1;
-      rows.forEach((count, c) => {
-        for (let r = 0; r < count; r += 1) {
-          const [nx, ny] = node(c, r);
-          ctx.fillStyle = glow[c] > 0.3 ? C.peach : C.water; ctx.beginPath(); ctx.arc(nx, ny, (3 + glow[c] * 2) * s, 0, Math.PI * 2); ctx.fill();
-        }
-      });
+      for (const y of levels.slice(1)) line(ctx, C.stoneDark, 3.4 * s, [tower - half, y], [tower + half, y]);
+      for (const side of [-1, 1]) {
+        const px = tower + side * half;
+        ctx.fillStyle = C.stoneDark; ctx.fillRect(px - 3.2 * s, top + 2 * s, 6.4 * s, deck - top - 2 * s);
+        ctx.fillStyle = C.stone; ctx.fillRect(px - 3.2 * s, top + 2 * s, 2.6 * s, deck - top - 2 * s);
+        ctx.fillStyle = C.ink; ctx.fillRect(px - 6.5 * s, bridge - 2 * s, 13 * s, 11 * s);
+        ctx.fillStyle = '#c3ced9';
+        for (const [bx, by] of [[-3.8, 1], [3.8, 1], [-3.8, 6], [3.8, 6]]) { ctx.beginPath(); ctx.arc(px + bx * s, bridge + by * s, 1.1 * s, 0, Math.PI * 2); ctx.fill(); }
+      }
+      ctx.fillStyle = C.ink; ctx.beginPath(); ctx.roundRect(tower - half - 6 * s, top - 3 * s, (half + 6 * s) * 2, 6 * s, 2 * s); ctx.fill();
+      ctx.beginPath(); ctx.arc(tower, top - 3 * s, 5 * s, Math.PI, 0); ctx.fill();
 
-      // Yash, a little larger: faces the visitor, turns to the AI, then turns back with the answer
+      // Yash, a little larger: listens, thinks with a hand to his chin, then answers
       const big = (tight ? 1.1 : 1.3) * s, thinking = u > 1.5 && u < 3, wave = Math.sin(t * 5) * 0.12;
-      person(ctx, yashX, sag(yashX) - 19 * big, big, looks[0], { flip: !thinking, back: [-0.1, 0.1], front: thinking ? [1.5 + wave, 1.7] : u >= 3 && u < 7 ? [1.1 + wave, 1.9] : [0.15, 0.3], legBack: [-0.08, 0], legFront: [0.12, 0] });
+      person(ctx, yashX, sag(yashX) - 19 * big, big, looks[0], { flip: true, back: [-0.1, 0.1], front: thinking ? [0.75, 2.75] : u >= 3 && u < 7 ? [1.1 + wave, 1.9] : [0.15, 0.3], legBack: [-0.08, 0], legFront: [0.12, 0] });
 
       strata(-1, sideR, topR);
       strata(1, sideL, topL);
@@ -161,7 +186,6 @@ export default function AdventureScene() {
         ctx.fillStyle = '#fff'; ctx.fillText(label, x, bottom - 4.5);
       };
       tag('Yash', yashX, head - 2);
-      tag('AI', mx + mw / 2, my + 1);
       const say = (label: string, x: number, lo: number, hi: number, show: number, fill: string, color: string) => {
         if (show <= 0) return;
         ctx.font = `600 ${narrow ? 14 : Math.max(14, 13 * s)}px Figtree, sans-serif`;
@@ -174,7 +198,7 @@ export default function AdventureScene() {
       const fade = (from: number, to: number) => clamp(Math.min(u - from, to - u) / 0.25);
       const [question, answer] = questions[turn % questions.length];
       say(question, front, -999, narrow ? w : yashX, fade(0, 3), C.ink, '#fff');
-      say(answer, yashX, -999, narrow ? w : mx - 8, fade(3.1, 7.1), C.stone, '#fff');
+      say(answer, yashX, -999, narrow ? w : tower - half - 10, fade(3.1, 7.1), C.stone, '#fff');
       ctx.textAlign = 'left';
     };
 
@@ -191,7 +215,8 @@ export default function AdventureScene() {
       water = h - Math.max(84 * s, h * 0.15);
       bridge = water - 44 * s;
       tight = bridge - introBottom < 145 * s;
-      machineH = small ? 62 * s : clamp(bridge - introBottom - 12 * s, 62 * s, 104 * s);
+tower = w / 2 + Math.min(40 * s, (w - sideL - sideR) * 0.14);
+      towerH = small ? 88 * s : clamp(bridge - introBottom - 24 * s, 96 * s, 132 * s);
       const wall = Math.max(150 * s, h * 0.27);
       topL = small ? Math.max(introBottom + 58 * s, bridge - wall) : bridge - wall;
       topR = small ? topL - 8 * s : topL - 34 * s;
