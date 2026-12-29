@@ -74,7 +74,7 @@ export default function AdventureScene() {
       ctx.lineTo(w, water + 12 * s); ctx.fill();
 
       // Plane, crossing left to right. The skydiver jumps as it passes over the left rock.
-      const j = (t - TURN * 4) % JUMP, land = sideL * 0.4, pace = w / 10;
+      const j = (t - TURN * 4) % JUMP, land = sideL * (w < 700 ? 0.42 : 0.5), pace = w / 10;
       const planeX = pace * j - 60 * s, jumpAt = (land - 14 * s + 60 * s) / pace;
       if (planeX < w + 60 * s) {
         const at = (x: number, y: number): [number, number] => [planeX + x * s, planeY + (y + Math.sin(t * 1.6) * 1.5) * s];
@@ -219,6 +219,20 @@ export default function AdventureScene() {
           if (x > -30 * s) person(ctx, x, y, s, diver, rest > 1.1 ? walkPose(rest * 4.8, true) : { flip: true, back: [0.2, 0.4], front: [lerp(0.3, 2.6, fold), lerp(0.4, 2.8, fold)], legBack: [-0.12, 0], legFront: [0.14, 0] });
         }
       }
+
+      // Pines at the left edge, partly off the screen. The skydiver walks off behind them.
+      const pine = (x: number, tall: number, light: string, dark: string) => {
+        const base = ground(Math.max(0, x)) + 3 * s, sway = Math.sin(t * 0.9 + x) * 0.012 * tall;
+        ctx.fillStyle = '#6b4a35'; ctx.fillRect(x - 2.6 * s, base - tall * 0.2, 5.2 * s, tall * 0.2);
+        for (let i = 0; i < 4; i += 1) {
+          const foot = base - tall * (0.13 + i * 0.2), peak = foot - tall * 0.34, half = tall * (0.25 - i * 0.045), lean = (sway * (i + 1)) / 4;
+          ctx.fillStyle = light; ctx.beginPath(); ctx.moveTo(x + lean * 1.3, peak); ctx.lineTo(x + half + lean, foot); ctx.quadraticCurveTo(x + lean, foot + tall * 0.045, x - half + lean, foot); ctx.fill();
+          ctx.fillStyle = dark; ctx.beginPath(); ctx.moveTo(x + lean * 1.3, peak); ctx.lineTo(x - half + lean, foot); ctx.quadraticCurveTo(x - half * 0.4 + lean, foot + tall * 0.035, x - half * 0.15 + lean, foot + tall * 0.02); ctx.fill();
+        }
+      };
+      pine(sideL * 0.13, 112 * s, '#6f8360', '#5d6f4e');
+      pine(sideL * -0.01, 92 * s, '#5d6f4e', '#46573a');
+      pine(sideL * 0.25, 68 * s, '#5d6f4e', '#46573a');
 
       // Traveler near the edge of the left rock, with a camping backpack, photographing the birds
       const tx = sideL * 0.8, tall = 1.2 * s, ty = ground(tx) - 19 * tall, shot = t % 6, raise = ease(clamp(shot / 0.5)) * (1 - ease(clamp((shot - 4.6) / 0.5)));
