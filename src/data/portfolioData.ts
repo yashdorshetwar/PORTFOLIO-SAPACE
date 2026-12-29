@@ -8,7 +8,7 @@ export const identity = {
 
 export const intro = {
   lead: 'I build AI products and take them to production.',
-  detail: 'AI Dev Engineer at Plan Notice in Tempe, Arizona. Open to full-time AI and machine learning roles.',
+  detail: 'AI Dev Engineer at Plan Notice. Open to full-time roles.',
 } as const;
 
 export const planNotice = {
@@ -25,7 +25,7 @@ export const planNotice = {
     { name: 'Narrate', detail: 'A natural voice reads it', tool: 'ElevenLabs' },
     { name: 'Render', detail: 'The video is built', tool: 'Temporal, FFmpeg' },
   ],
-  note: 'I am the only engineer on it. The machine on the bridge above is a drawing of how it works.',
+  note: 'I am the only engineer on it.',
 } as const;
 
 export const projects = {
